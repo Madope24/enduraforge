@@ -855,9 +855,9 @@ def run_rows(code, c, cfg):
         rows.append(
             (
                 'Fuel',
-                'During the run: water every 20 min; 2 dates or half a banana every 40 min after the first hour',
+                'During the run: 2 dates or half a banana every 30 to 40 min after the first hour; over 2 hours aim for the top of the range',
                 1,
-                '30 to 45 g carbs per hour',
+                '30 to 60 g carbs per hour',
                 '',
                 'Carry ORS or a pinch of salt in your bottle. Practise what you will use on race day',
             )
@@ -865,11 +865,11 @@ def run_rows(code, c, cfg):
     rows.append(
         (
             'Hydration',
-            'Water with a pinch of salt before and after',
+            'Water with a pinch of salt before; during: about 250 to 330 ml every 15 to 20 min',
             1,
-            '500 ml',
+            '500 ml before',
             '',
-            'Over 60 min: ORS afterwards. Weigh yourself before and after a long run: each kg lost = 1 L to drink back',
+            'Galpin equation: body weight in kg x 2 = ml every 15 to 20 min (about 165 ml for you), plus 50 to 100% in Dar heat. Over 60 min add salt or ORS (300 to 600 mg sodium per hour). Weigh before and after: drink back 1.25 to 1.5 L per kg lost',
         )
     )
     rows += stretch_rows('C-RUN', 'Cool-down stretch')
