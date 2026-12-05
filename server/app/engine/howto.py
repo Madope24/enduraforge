@@ -1048,6 +1048,27 @@ H(
     'As in the plan',
 )
 H(
+    'Run-walk intervals',
+    'Running',
+    'Pacing discipline, endurance, keeping heart rate in control',
+    'Planned walk breaks let you run at your natural pace (about 8:00 to 9:00 per km) without heart rate climbing to 175 to 190. On 5 Dec unplanned walks of up to 14 minutes cost you about 27 minutes; short planned walks cost about 1 minute each.',
+    'Watch: a run/walk alert (on the Forerunner 735XT: Run settings > Alerts > Run/Walk) set to the plan, for example run 4:00, walk 1:00. Heart rate on the main screen.',
+    [
+        'Do the warm-up, then start the first running part slower than you want: the first km is the slowest of the run.',
+        'Run until the watch beeps, even if you feel fresh. Walk briskly (arms swinging, about 12:00 per km) until it beeps again, even if you feel ready to run.',
+        'Start each running part at the same pace as the last one. No surges after a walk: check lap pace within 30 seconds.',
+        'Drink during the walk parts, not while running.',
+        'If heart rate goes past the limit on the plan while running, slow the running part down; do not lengthen the walk.',
+        'In the last 2 km of a race you may drop the walks if you feel strong.',
+    ],
+    'Steady while running; long slow breaths out during each walk.',
+    'Beep, walk, beep, run. Same pace every time. Short quick steps.',
+    'Running until you are forced to walk; long walks; sprinting after a walk to win back time; skipping walks early because you feel good.',
+    'More walk: 2 min run / 1 min walk.',
+    'Less walk: 5 or 6 min run / 1 min walk, or drop the walks for the last 2 km.',
+    'As in the plan',
+)
+H(
     'Interval and race-pace running',
     'Running',
     'Speed, race pace, heart and lungs at higher effort',

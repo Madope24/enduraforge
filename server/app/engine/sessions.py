@@ -695,6 +695,20 @@ RUNI = {
 }
 
 
+def runwalk(km):
+    """Planned run-walk ratio for half-marathon long runs: the running part grows with the distance."""
+    if km < 9:
+        return '3 min run / 1 min walk'
+    if km >= 14:
+        return '5 min run / 1 min walk'
+    return '4 min run / 1 min walk'
+
+
+def runwalk_pace(rp):
+    """Running pace inside 5 min run / 1 min brisk walk (about 12:00 per km) that averages race pace rp."""
+    return 5 / (6 / rp - 1 / 12)
+
+
 def race_pace(c):
     """Target pace (min per km) for the next run race, or None."""
     r = c.get('next_race') or {}
@@ -721,11 +735,14 @@ def run_main(code, c):
             return f'{km:g} km easy, 1 min walk every 10 min; last 1 km steady (not 5 km pace)', 'Easy and slow: conversation pace'
         if wt == 'taper' and rp and c['weeks_to'] == 1:
             mid = max(2, round(km / 2))
+            rw = f' as 5 min run / 1 min walk, running about {fmt_pace(runwalk_pace(rp))}' if kind == 'runhalf' else ''
             return (
-                f'{km:g} km: {max(1, round((km - mid) * 0.6)):g} km easy, {mid:g} km at race pace{rp_txt}, then easy to the end. Rehearse race food and kit',
+                f'{km:g} km: {max(1, round((km - mid) * 0.6)):g} km easy, {mid:g} km at race pace{rp_txt}{rw}, then easy to the end. Rehearse race food and kit',
                 'Race pace should feel controlled',
             )
         walk = ', 1 min walk every 10 min' if km >= 9 else (', walk breaks allowed' if km >= 6 else '')
+        if kind == 'runhalf' and not knee:
+            walk = f' as planned run-walk: {runwalk(km)}'
         extra = ''
         if km >= 16:
             extra = '. Practise race-day food and water'
@@ -735,6 +752,11 @@ def run_main(code, c):
     if code == 'RUN-S':
         if wt == 'recovery':
             return '20 min very easy', 'Recovery week: very easy'
+        if kind == 'runhalf' and wt == 'build' and not knee:
+            return (
+                '20 to 25 min easy + 6 x 20 s strides uphill (a slope, bridge ramp or stairs)',
+                'Easy; uphill strides strong and relaxed, walk back down. They prepare your legs for the hills in Moshi. Short on purpose: the swim is this evening',
+            )
         return '20 to 25 min easy + 4 x 20 s strides', 'Easy; strides quick and relaxed, full recovery between them. Short on purpose: the swim is this evening'
     if code == 'RUN-E':
         if wt == 'recovery':
@@ -746,13 +768,16 @@ def run_main(code, c):
             mins = 25
         if knee:
             return f'{min(mins, 35)} min easy on flat ground', 'Easy: you can talk in full sentences'
+        if kind == 'runhalf':
+            return f'{mins} min easy', 'Easy: you can talk in full sentences. If heart rate passes 145, switch to 2 min run / 1 min walk rather than shuffling'
         return f'{mins} min easy', 'Easy: you can talk in full sentences'
     # RUN-I
     if wt == 'recovery':
         return '25 min very easy (recovery week, no intervals)', 'Easy'
     if wt == 'taper' and rp and c['weeks_to'] == 1:
         return (
-            f'Race-pace practice: 10 min easy, 2 x (8 min at race pace{rp_txt}, 3 min walk), 5 min easy',
+            f'Race-pace practice: 10 min easy, 2 x (8 min at race pace{rp_txt}, 3 min walk), 5 min easy'
+            + (f'. Then 3 x (5 min run at {fmt_pace(runwalk_pace(rp))} / 1 min walk): the race-day rhythm' if kind == 'runhalf' else ''),
             'Controlled, 6 to 7 out of 10: learn what race pace feels like'
             + ('. Flat ground; skip the race-pace parts if the knee is above 2 out of 10' if knee else ''),
         )
@@ -800,6 +825,17 @@ def run_rows(code, c, cfg):
     if 'strides' in main:
         n = int(main.split(' x 20 s strides')[0].split()[-1]) if ' x 20 s strides' in main else 4
         rows.append(('Strides', 'Strides', n, '20 s', 'walk back', 'After the easy part: fast and relaxed, about 85%, full recovery between them'))
+    if c['kind'] == 'runhalf' and code in ('RUN-L', 'RUN-I') and c['wtype'] != 'recovery':
+        rows.append(
+            (
+                'Pacing',
+                'Run-walk intervals',
+                1,
+                '',
+                '',
+                'First km is the slowest of the run. After every walk, come back at the same pace: no surges (on 5 Dec the surges after each walk took heart rate to 190)',
+            )
+        )
     if code != 'SHAKE':
         rows.append(
             (
@@ -819,9 +855,9 @@ def run_rows(code, c, cfg):
         rows.append(
             (
                 'Fuel',
-                'During the run: water every 20 min; 2 dates or half a banana every 40 min after the first hour',
+                'During the run: 2 dates or half a banana every 30 to 40 min after the first hour; over 2 hours aim for the top of the range',
                 1,
-                '30 to 45 g carbs per hour',
+                '30 to 60 g carbs per hour',
                 '',
                 'Carry ORS or a pinch of salt in your bottle. Practise what you will use on race day',
             )
@@ -829,11 +865,11 @@ def run_rows(code, c, cfg):
     rows.append(
         (
             'Hydration',
-            'Water with a pinch of salt before and after',
+            'Water with a pinch of salt before; during: about 250 to 330 ml every 15 to 20 min',
             1,
-            '500 ml',
+            '500 ml before',
             '',
-            'Over 60 min: ORS afterwards. Weigh yourself before and after a long run: each kg lost = 1 L to drink back',
+            'Galpin equation: body weight in kg x 2 = ml every 15 to 20 min (about 165 ml for you), plus 50 to 100% in Dar heat. Over 60 min add salt or ORS (300 to 600 mg sodium per hour). Weigh before and after: drink back 1.25 to 1.5 L per kg lost',
         )
     )
     rows += stretch_rows('C-RUN', 'Cool-down stretch')
