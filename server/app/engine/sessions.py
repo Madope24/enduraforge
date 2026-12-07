@@ -765,6 +765,11 @@ def run_main(code, c):
         walk = ', 1 min walk every 10 min' if km >= 9 else (', walk breaks allowed' if km >= 6 else '')
         if kind == 'runhalf' and not knee:
             walk = f' as planned run-walk: {runwalk(km)}'
+            if wt == 'build':
+                # Saturday is the only day with hills: the long run carries the hill work
+                walk += ' on a hilly route (run the gentle hills, power-walk the steep ones)'
+                if km <= 11:
+                    walk += ', then 4 x 30 s uphill strong, walking down'
         extra = ''
         if km >= 16:
             extra = '. Practise race-day food and water'
@@ -778,12 +783,12 @@ def run_main(code, c):
             reps = {7: '6 x 30 s', 6: '6 x 45 s', 5: '8 x 45 s', 3: '8 x 60 s'}.get(c['weeks_to'])
             if reps:
                 return (
-                    f'Hill repeats: 15 min easy + drills, {reps} uphill at 8 out of 10 (walk down), 10 min easy',
-                    'VO2max and hill power for Goba and Moshi. Same effort on every repeat: heart rate up to 170 on the hill, back under 140 before the next one. The swim this evening stays easy',
+                    f'Fast intervals: 15 min easy + drills, {reps} fast at 8 out of 10 (about 7:00 to 7:30 per km) with 90 s walk, 10 min easy',
+                    'VO2max on flat ground (hills are only on Saturday). Same pace on every repeat: heart rate up to 170 in the fast part, back under 140 before the next one. The swim this evening stays easy',
                 )
             return (
-                '20 to 25 min easy + 6 x 20 s strides uphill (a slope, bridge ramp or stairs)',
-                'Easy; uphill strides strong and relaxed, walk back down. They prepare your legs for the hills in Moshi. Short on purpose: the swim is this evening',
+                '20 to 25 min easy + 6 x 20 s strides',
+                'Easy; strides quick and relaxed, walk back between them. Short on purpose: the swim is this evening',
             )
         return '20 to 25 min easy + 4 x 20 s strides', 'Easy; strides quick and relaxed, full recovery between them. Short on purpose: the swim is this evening'
     if code == 'RUN-E':
@@ -853,6 +858,17 @@ def run_rows(code, c, cfg):
     if 'strides' in main:
         n = int(main.split(' x 20 s strides')[0].split()[-1]) if ' x 20 s strides' in main else 4
         rows.append(('Strides', 'Strides', n, '20 s', 'walk back', 'After the easy part: fast and relaxed, about 85%, full recovery between them'))
+    if c['kind'] == 'runhalf' and code == 'RUN-L' and c['wtype'] == 'build' and 'hilly route' in main:
+        rows.append(
+            (
+                'Hills',
+                'Hill repeats',
+                1,
+                '',
+                '',
+                'Uphill: short quick steps, drive the arms, eyes up; power-walk when it gets steep and keep heart rate under 160. Downhill: short quick steps, slight lean, no braking. This is your Goba and Moshi practice',
+            )
+        )
     if c['kind'] == 'runhalf' and code in ('RUN-L', 'RUN-I') and c['wtype'] != 'recovery':
         rows.append(
             (
