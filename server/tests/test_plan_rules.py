@@ -361,9 +361,9 @@ def test_day_after_each_race_is_easy():
 
 def test_half_marathon_long_runs_use_planned_run_walk():
     s = PLAN['sessions']
-    for w in (8, 9, 10, 12, 13):
+    for w in (8, 9, 10, 12):
         assert 'min run / 1 min walk' in s[f'{w}-RUN-L']['summary'], w
         assert any(r['block'] == 'Pacing' and r['lib'] == 'Run-walk intervals' for r in s[f'{w}-RUN-L']['rows']), w
-    assert '5 min run / 1 min walk' in s['13-RUN-L']['summary']
+    assert '5 min run / 1 min walk' in s['12-RUN-L']['summary']
     assert 'running about 8:04/km' in s['14-RUN-L']['summary']
     assert 'uphill' in s['9-RUN-S']['summary']

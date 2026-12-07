@@ -356,6 +356,12 @@ class Calendar:
                 am, pm = (None, 'MOB')
             if days_to == 1:
                 am, pm = ('SHAKE', None) if rtype == 'hyrox' or d.weekday() == 5 else (None, 'MOB')
+        # ---- an optional (C) race this week: a light lead-in, no taper, the build carries on
+        c_next = [x for x in self.race_on if x > d and self.race_on[x].get('priority', 'A') == 'C']
+        if c_next and wt != 'race':
+            cd = (min(c_next) - d).days
+            if cd in (2, 3) and pm in ('STR-A', 'STR-C', 'HX-S'):
+                pm = 'MOB'  # no heavy legs in the 3 days before it
         prev = [x for x in self.race_on if x < d]
         if prev:
             since = (d - max(prev)).days
@@ -1176,6 +1182,22 @@ def race_rows(r, cfg):
     if r['type'] == 'run':
         km = r.get('run_km') or 10
         pace = t / km if t else None
+        if r.get('priority') == 'C':
+            plan = 'A training race inside the half-marathon build: controlled effort, run-walk and heart rate as in the note below. First km is the slowest; no surges after a walk.'
+            rows.append(('Race', race_title(r), 1, f'{km:g} km', '', plan))
+            rows.append(
+                (
+                    'Before',
+                    'Breakfast 2 to 3 h before the start: familiar food (ndizi, wali, bread with honey), plus 500 ml water',
+                    1,
+                    '',
+                    '',
+                    'Nothing new on race day.',
+                )
+            )
+            if r.get('note'):
+                rows.append(('Note', r['note'], 1, '', '', ''))
+            return rows
         plan = (
             (f'Target pace {fmt_pace(pace)}. Start 30 s/km slower for the first 2 km, then settle. ' if pace else '')
             + ('A 1 min walk every 9 to 10 min or at every water station is fine. ' if km >= 8 else '')
