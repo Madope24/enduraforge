@@ -17,6 +17,36 @@ List<String> bulletLines(String text) =>
 
 /// Every detail of one exercise, stacked top to bottom: what it is, why, set-up, numbered steps,
 /// breathing, cues, mistakes, easier and harder versions, and the dose.
+Widget _photo(String path, String label) => Expanded(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: AspectRatio(
+            aspectRatio: 4 / 3,
+            child: Image.asset(path, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: C.card)),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(label, style: TextStyle(color: C.mut, fontSize: 12, fontWeight: FontWeight.w600)),
+      ]),
+    );
+
+Widget _photos(Map<String, dynamic> lib) {
+  final imgs = (lib['images'] as List).map((e) => e.toString()).toList();
+  final note = asStr(lib['image_note']);
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [_photo(imgs[0], 'Start'), const SizedBox(width: 8), _photo(imgs[1], 'Finish')]),
+      if (note.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(note, style: TextStyle(color: C.mut, fontSize: 12, fontStyle: FontStyle.italic)),
+        ),
+    ]),
+  );
+}
+
 class ExerciseDetail extends StatelessWidget {
   final Map<String, dynamic> lib;
   final Map<String, dynamic>? row;
@@ -40,6 +70,7 @@ class ExerciseDetail extends StatelessWidget {
       if (showName) Text(asStr(lib['name']), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: C.text)),
       if (asStr(lib['also']).isNotEmpty) Text('Also called: ${asStr(lib['also'])}', style: TextStyle(color: C.mut)),
       const SizedBox(height: 8),
+      if (lib['images'] is List && (lib['images'] as List).length >= 2) _photos(lib),
       _fact('Type', asStr(lib['cat'])),
       _fact('Level', asStr(lib['difficulty'])),
       _fact('Equipment', asStr(lib['equipment'])),

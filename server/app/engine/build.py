@@ -12,6 +12,7 @@ from . import extras as X
 from . import garmin as GA
 from . import howto as HT
 from . import hyrox as HX
+from . import images as IM
 from . import library as LB
 from . import nutrition as N
 from . import sessions as S
@@ -287,6 +288,7 @@ def build_plan(user_cfg: dict | None = None) -> dict:
                 purpose=HT.PURPOSE.get(n, ''),
                 cues=HT.CUES.get(n, ''),
                 dose=HT.DOSE.get(n, ''),
+                **IM.photos(n),
             )
         )
     warmups = [dict(code=code, title=label, items=[dict(name=n, amount=a, lib=HT.link(n)) for n, a in items]) for code, label, items in LB.WARMUPS]

@@ -379,3 +379,15 @@ def test_concise_running_strength_and_vo2_work():
     assert any(r['block'] == 'Breathing' and r['lib'] == 'Rhythmic breathing (running)' for r in s['9-RUN-E']['rows'])
     goba = s['13-RACE-2027-01-23']
     assert any('1:25 to 1:30' in r['ex'] for r in goba['rows'])
+
+
+def test_exercise_photos_are_bundled():
+    import pathlib
+
+    app = pathlib.Path(__file__).resolve().parents[2] / 'app'
+    lib = {e['name']: e for e in PLAN['library']}
+    for name in ('Backpack Bulgarian split squat', 'Jerrycan Romanian deadlift', 'Farmer carry', 'Pogo hops', 'Push-up'):
+        assert len(lib[name]['images']) == 2, name
+    for e in PLAN['library']:
+        for path in e.get('images', []):
+            assert (app / path).is_file(), path

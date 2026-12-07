@@ -472,14 +472,15 @@ def scheme(role, c, light=False):
 BACKPACK = 'Backpack 6 to 15 kg (books, water bottles or sand in bags)'
 JERRY = 'Jerrycan 10 to 20 L (1 L of water = 1 kg)'
 STR = {
-    # concise running-strength sessions (about 30 min): single-leg strength, hamstrings, calves and stiff ankles for speed
+    # concise running-strength sessions (about 30 min), legs first: big compound lifts for running power, longevity and
+    # natural testosterone support, plus the hips, back and trunk that hold your running form together
     'STR-A': [
         (
             'main',
             ['Backpack goblet squat', 'Backpack Bulgarian split squat', 'Backpack Bulgarian split squat'],
             BACKPACK + '. Quads and glutes: hill power. Reps per leg on the split squat',
         ),
-        ('main', ['Single-leg Romanian deadlift'] * 3, JERRY + ' in the opposite hand. Hamstrings, glutes and balance. Reps per leg'),
+        ('main', ['Jerrycan Romanian deadlift'] * 3, JERRY + ' (or two). Hamstrings, glutes and back: the big hinge lift. Heaviest load of the week'),
         (
             'ham',
             ['Towel hamstring curl', 'Towel hamstring curl', 'Nordic hamstring lower'],
@@ -487,19 +488,19 @@ STR = {
         ),
         ('acc', ['Single-leg calf raise'] * 3, 'Calves and Achilles: your push-off on hills. Slow down, quick up. Reps per leg'),
         ('plyo', ['Pogo hops', 'Pogo hops', 'Single-leg pogo hops'], 'Stiff, springy ankles = less effort per step. Flat ground, short contacts'),
-        ('core', ['Side plank'] * 3, 'Time per side. Keeps the hips level when you are tired'),
+        ('acc', ['Farmer carry'] * 3, JERRY + ' in each hand. Whole body: grip, trunk, hips and legs. Walk tall'),
     ],
     'STR-B': [
+        ('main', ['Glute bridge', 'Backpack hip thrust', 'Backpack hip thrust'], BACKPACK + ' on the hips. Glutes: the biggest running muscle'),
         ('main', ['Incline push-up', 'Push-up', 'Feet-elevated push-up'], 'Chest, shoulders, triceps'),
         (
             'main',
             ['Backpack bent-over row', 'Single-arm jerrycan row', 'Single-arm jerrycan row'],
             JERRY + '. Back: a strong arm swing and upright posture late in the race',
         ),
-        ('main', ['Pike push-up', 'Backpack overhead press', 'Feet-elevated pike push-up'], 'Shoulders'),
-        ('acc', ['Prone Y-T-W raise'] * 3, 'Rear shoulders; protects the shoulders for swimming'),
-        ('acc', ['Farmer carry'] * 3, JERRY + ' in each hand. Grip, forearms and a tall trunk'),
-        ('core', ['Front plank', 'Side plank', 'Pallof press'], 'Core. Pallof press needs a band; Side plank if you have none'),
+        ('acc', ['Prone Y-T-W raise'] * 3, 'Rear shoulders; posture and swim shoulders'),
+        ('core', ['Side plank'] * 3, 'Time per side. Keeps the hips level when you are tired'),
+        ('core', ['Front plank', 'Front plank', 'Pallof press'], 'Trunk stiffness. Pallof press needs a band; Front plank if you have none'),
     ],
     'STR-D': [
         ('main', ['Backpack good morning', 'Backpack good morning', 'Single-leg Romanian deadlift'], BACKPACK + '. Hamstrings'),
@@ -535,10 +536,10 @@ STR['STR-C'] = [
         'Sturdy chair or step, knee height. Backpack from level 2. Drive the knee up like a running stride. Reps per leg',
     ),
     ('sec', ['Reverse lunge', 'Backpack reverse lunge', 'Backpack walking lunge'], 'Reps per leg. Downhill control'),
+    ('main', ['Single-leg Romanian deadlift'] * 3, 'Hold a chair for balance at first. Reps per leg. Hamstrings and balance'),
     ('sec', ['Single-leg glute bridge'] * 3, 'Reps per leg. Glutes'),
     ('acc', ['Side-lying clam with kegel'] * 3, 'Reps per side. Hip strength keeps the knees stable'),
-    ('plyo', ['A-skips', 'A-skips', 'A-skips'], 'Running drill as power work: tall, quick, light. 2 x 20 m per set'),
-    ('core', ['Side plank'] * 3, 'Time per side'),
+    ('plyo', ['A-skips', 'A-skips', 'A-skips'], 'Running drill as power work: tall, quick, light'),
 ]
 # knee-friendly versions used while a knee niggle is active: no deep or loaded knee bending
 STR['STR-A-KNEE'] = [
