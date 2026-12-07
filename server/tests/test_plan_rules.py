@@ -366,7 +366,7 @@ def test_half_marathon_long_runs_use_planned_run_walk():
         assert any(r['block'] == 'Pacing' and r['lib'] == 'Run-walk intervals' for r in s[f'{w}-RUN-L']['rows']), w
     assert '5 min run / 1 min walk' in s['12-RUN-L']['summary']
     assert 'running about 8:04/km' in s['14-RUN-L']['summary']
-    assert 'uphill' in s['9-RUN-S']['summary']
+    assert 'uphill' in s['9-RUN-L']['summary']
 
 
 def test_concise_running_strength_and_vo2_work():
@@ -375,7 +375,9 @@ def test_concise_running_strength_and_vo2_work():
         work = [r for r in s[f'9-{code}']['rows'] if r['block'] in ('Main', 'Accessory', 'Core')]
         assert len(work) <= 6, code
     assert any('pogo' in r['ex'].lower() for r in s['9-STR-A']['rows'])
-    assert s['9-RUN-S']['summary'].startswith('Hill repeats')
+    assert s['9-RUN-S']['summary'].startswith('Fast intervals')
+    assert 'hilly route' in s['9-RUN-L']['summary']
+    assert any(r['block'] == 'Hills' and r['lib'] == 'Hill repeats' for r in s['9-RUN-L']['rows'])
     assert any(r['block'] == 'Breathing' and r['lib'] == 'Rhythmic breathing (running)' for r in s['9-RUN-E']['rows'])
     goba = s['13-RACE-2027-01-23']
     assert any('1:25 to 1:30' in r['ex'] for r in goba['rows'])

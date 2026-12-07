@@ -1304,7 +1304,9 @@ def row_link(code: str, block: str, name: str) -> str | None:
     n = link(name)
     if n:
         return n
-    if block == 'Main' and code == 'RUN-S' and name.startswith('Hill repeats'):
+    if block == 'Main' and code == 'RUN-S' and name.startswith('Fast intervals'):
+        return 'Interval and race-pace running'
+    if block == 'Hills':
         return 'Hill repeats'
     if block == 'Breathing' and code.startswith('RUN'):
         return 'Rhythmic breathing (running)'
