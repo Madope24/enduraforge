@@ -19,6 +19,8 @@ IMAGES: dict[str, tuple[str, str]] = {
     'Glute bridge': ('Barbell_Glute_Bridge', 'Same movement without the bar'),
     'Backpack hip thrust': ('Barbell_Hip_Thrust', f'{DB} backpack on the hips and the sofa or bed edge for your back'),
     'Single-leg glute bridge': ('Single_Leg_Glute_Bridge', ''),
+    'Kegel glute bridge': ('Barbell_Glute_Bridge', 'Same movement without the bar: lift the pelvic floor first, then the hips'),
+    'Bridge march with kegel': ('Single_Leg_Glute_Bridge', 'Hold the bridge and lift one foot only a few cm, then switch'),
     'Calf raise on a step': ('Standing_Dumbbell_Calf_Raise', 'Do it with the balls of the feet on a step, heels hanging'),
     'Single-leg calf raise': ('Standing_Dumbbell_Calf_Raise', 'Same movement on one leg, on a step, holding a wall'),
     'Dead bug': ('Dead_Bug', ''),
