@@ -588,6 +588,14 @@ EATING_RULES = [
     ('Alcohol', 'Zero for the cut to 1 Jan. After that, at most 2 drinks a week, never the night before a key session.'),
     ('Social meals', 'Eat protein and vegetables first, one small starch, no second plate. Weddings and sendoffs: plan them into the week.'),
     ('Weigh your food', 'Use a kitchen scale for the first 2 weeks. After that, use the portion notes in the Foods sheet.'),
+    (
+        'Plant variety and gut health',
+        'Aim for 30 different plants a week (vegetables, fruit, beans, dengu, nuts, seeds, herbs and spices all count) and a fermented food most days: mtindi or maziwa lala without sugar.',
+    ),
+    (
+        'Fuel the work',
+        "Most of the day's starch goes in the meals after hard sessions (quality run, long run, strength). Easy and rest days: more vegetables and protein, less starch.",
+    ),
     ('Batch cook Sunday', 'Boil maharage and dengu, 10 eggs, cook dagaa, chop kachumbari. Plans fail on busy weekdays when nothing is ready.'),
 ]
 
@@ -641,7 +649,10 @@ SPORTS_NUTRITION = [
         'Carbohydrate timing',
         'More starch on the day of and the day after long or hard sessions; less on rest and fasting days. The calorie target already moves with training.',
     ),
-    ('Long-run fuelling', 'Over 75 min: 30 to 45 g carbs per hour (2 dates = about 36 g), water every 20 min, salt or ORS.'),
+    (
+        'Long-run fuelling',
+        'Over 75 min: 30 to 60 g carbs per hour (2 dates = about 36 g), the top of the range over 2 hours. Fluid by the Galpin equation (kg x 2 ml every 15 to 20 min, more in the heat) with salt or ORS.',
+    ),
     (
         'Long-ride fuelling',
         'From the first hour: 30 g/h, rising to 60 g/h by June and practising 60 to 90 g/h in July. Mix of drink and food: ndizi, dates, homemade drink.',
@@ -652,7 +663,7 @@ SPORTS_NUTRITION = [
 ]
 # Gut training before the 70.3: carbs per hour practised on long sessions, by month
 FUEL_PROGRESSION = [
-    ('Nov to Feb (long runs over 75 min)', '30 to 45 g per hour'),
+    ('Nov to Feb (long runs over 75 min)', '30 to 60 g per hour'),
     ('Mar to Apr (first long rides)', '30 to 45 g per hour'),
     ('May to Jun (rides 2 to 2.5 h)', '45 to 60 g per hour'),
     ('Jul to Aug (rides 2.5 to 3.5 h, race rehearsal)', '60 to 90 g per hour'),

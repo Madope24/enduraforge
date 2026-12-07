@@ -91,7 +91,7 @@ def test_knee_care_while_the_niggle_is_active():
     assert [w['long_run_km'] for w in PLAN['weeks'] if '2026-11-09' <= w['start'] <= '2026-11-16'] == [8.0, 8.0]
     healthy = build_plan({'injury': None})
     assert not any(d['knee_care'] for d in healthy['days'])
-    assert any('Bulgarian' in r['ex'] for r in healthy['sessions']['4-STR-C']['rows'])
+    assert any('lunge' in r['ex'].lower() for r in healthy['sessions']['4-STR-C']['rows'])
 
 
 def test_mobility_and_kegels_every_day():
@@ -357,3 +357,37 @@ def test_day_after_each_race_is_easy():
             nxt = DAYS.get((dt.date.fromisoformat(iso) + dt.timedelta(days=1)).isoformat())
             if nxt:
                 assert not any(x in HEAVY for x in codes(nxt)), iso
+
+
+def test_half_marathon_long_runs_use_planned_run_walk():
+    s = PLAN['sessions']
+    for w in (8, 9, 10, 12):
+        assert 'min run / 1 min walk' in s[f'{w}-RUN-L']['summary'], w
+        assert any(r['block'] == 'Pacing' and r['lib'] == 'Run-walk intervals' for r in s[f'{w}-RUN-L']['rows']), w
+    assert '5 min run / 1 min walk' in s['12-RUN-L']['summary']
+    assert 'running about 8:04/km' in s['14-RUN-L']['summary']
+    assert 'uphill' in s['9-RUN-S']['summary']
+
+
+def test_concise_running_strength_and_vo2_work():
+    s = PLAN['sessions']
+    for code in ('STR-A', 'STR-B', 'STR-C'):
+        work = [r for r in s[f'9-{code}']['rows'] if r['block'] in ('Main', 'Accessory', 'Core')]
+        assert len(work) <= 6, code
+    assert any('pogo' in r['ex'].lower() for r in s['9-STR-A']['rows'])
+    assert s['9-RUN-S']['summary'].startswith('Hill repeats')
+    assert any(r['block'] == 'Breathing' and r['lib'] == 'Rhythmic breathing (running)' for r in s['9-RUN-E']['rows'])
+    goba = s['13-RACE-2027-01-23']
+    assert any('1:25 to 1:30' in r['ex'] for r in goba['rows'])
+
+
+def test_exercise_photos_are_bundled():
+    import pathlib
+
+    app = pathlib.Path(__file__).resolve().parents[2] / 'app'
+    lib = {e['name']: e for e in PLAN['library']}
+    for name in ('Backpack Bulgarian split squat', 'Jerrycan Romanian deadlift', 'Farmer carry', 'Pogo hops', 'Push-up'):
+        assert len(lib[name]['images']) == 2, name
+    for e in PLAN['library']:
+        for path in e.get('images', []):
+            assert (app / path).is_file(), path

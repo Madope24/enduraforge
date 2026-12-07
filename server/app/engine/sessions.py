@@ -356,6 +356,12 @@ class Calendar:
                 am, pm = (None, 'MOB')
             if days_to == 1:
                 am, pm = ('SHAKE', None) if rtype == 'hyrox' or d.weekday() == 5 else (None, 'MOB')
+        # ---- an optional (C) race this week: a light lead-in, no taper, the build carries on
+        c_next = [x for x in self.race_on if x > d and self.race_on[x].get('priority', 'A') == 'C']
+        if c_next and wt != 'race':
+            cd = (min(c_next) - d).days
+            if cd in (2, 3) and pm in ('STR-A', 'STR-C', 'HX-S'):
+                pm = 'MOB'  # no heavy legs in the 3 days before it
         prev = [x for x in self.race_on if x < d]
         if prev:
             since = (d - max(prev)).days
@@ -454,32 +460,47 @@ def scheme(role, c, light=False):
         'acc': (sets, '12 to 15', '45 s', eff),
         'ham': (sets, {1: '8', 2: '5', 3: '6'}[lv], '90 s', 'Slow lowering, 4 s'),
         'core': (sets, {1: '30 s', 2: '40 s', 3: '50 s'}[lv], '30 s', 'Full tension, keep breathing'),
+        'plyo': (
+            min(sets, 3),
+            {1: '20 contacts', 2: '25 contacts', 3: '15 per leg'}[lv],
+            '60 s',
+            'Quick, light, quiet contacts: stop the set when they get heavy',
+        ),
     }[role]
 
 
 BACKPACK = 'Backpack 6 to 15 kg (books, water bottles or sand in bags)'
 JERRY = 'Jerrycan 10 to 20 L (1 L of water = 1 kg)'
 STR = {
+    # concise running-strength sessions (about 30 min), legs first: big compound lifts for running power, longevity and
+    # natural testosterone support, plus the hips, back and trunk that hold your running form together
     'STR-A': [
-        ('main', ['Backpack goblet squat', 'Backpack pause squat', 'Backpack Bulgarian split squat'], BACKPACK + '. Quads and glutes'),
-        ('main', ['Jerrycan Romanian deadlift', 'Single-leg Romanian deadlift', 'Single-leg Romanian deadlift'], JERRY + '. Hamstrings'),
-        ('ham', ['Hamstring walkout', 'Towel hamstring curl', 'Nordic hamstring lower'], 'Hamstrings. For the Nordic, hook the heels under a heavy bed'),
-        ('sec', ['Reverse lunge', 'Backpack reverse lunge', 'Backpack walking lunge'], 'Reps per leg'),
-        ('sec', ['Glute bridge', 'Single-leg glute bridge', 'Backpack hip thrust'], 'Glutes and hamstrings'),
-        ('acc', ['Calf raise on a step', 'Single-leg calf raise', 'Single-leg calf raise'], 'Calves and Achilles. Step, door threshold or thick book'),
-        ('acc', ['Farmer carry', 'Farmer carry', 'Farmer carry'], JERRY + ' in each hand. Grip, forearms, shoulders and legs: the HYROX farmers carry'),
-        ('core', ['Front plank', 'Side plank', 'Pallof press'], 'Core and lower back. Pallof press needs a band; Side plank if you have none'),
+        (
+            'main',
+            ['Backpack goblet squat', 'Backpack Bulgarian split squat', 'Backpack Bulgarian split squat'],
+            BACKPACK + '. Quads and glutes: hill power. Reps per leg on the split squat',
+        ),
+        ('main', ['Jerrycan Romanian deadlift'] * 3, JERRY + ' (or two). Hamstrings, glutes and back: the big hinge lift. Heaviest load of the week'),
+        (
+            'ham',
+            ['Towel hamstring curl', 'Towel hamstring curl', 'Nordic hamstring lower'],
+            'Hamstrings: protects them when you run faster. For the Nordic, hook the heels under a heavy bed',
+        ),
+        ('acc', ['Single-leg calf raise'] * 3, 'Calves and Achilles: your push-off on hills. Slow down, quick up. Reps per leg'),
+        ('plyo', ['Pogo hops', 'Pogo hops', 'Single-leg pogo hops'], 'Stiff, springy ankles = less effort per step. Flat ground, short contacts'),
+        ('acc', ['Farmer carry'] * 3, JERRY + ' in each hand. Whole body: grip, trunk, hips and legs. Walk tall'),
     ],
     'STR-B': [
-        ('main', ['Pike push-up', 'Backpack overhead press', 'Feet-elevated pike push-up'], 'Shoulders first while you are fresh'),
+        ('main', ['Glute bridge', 'Backpack hip thrust', 'Backpack hip thrust'], BACKPACK + ' on the hips. Glutes: the biggest running muscle'),
         ('main', ['Incline push-up', 'Push-up', 'Feet-elevated push-up'], 'Chest, shoulders, triceps'),
-        ('main', ['Backpack bent-over row', 'Single-arm jerrycan row', 'Single-arm jerrycan row'], JERRY + '. Back and biceps (replaces pull-ups)'),
-        ('sec', ['Water-bottle lateral raise', 'Water-bottle lateral raise', 'Water-bottle front raise'], '1.5 L bottles. Shoulder width'),
-        ('sec', ['Chair dip', 'Overhead triceps extension', 'Chair dip'], 'Triceps'),
-        ('acc', ['Jerrycan biceps curl', 'Jerrycan hammer curl', 'Jerrycan hammer curl'], JERRY + '. Biceps and forearms'),
-        ('acc', ['Wrist curls (palms up and down)'] * 3, 'Forearms and grip for HYROX carries and the sled pull'),
-        ('acc', ['Bent-over rear-delt raise'] * 3, '1.5 L bottles. Rear shoulders: balances the pressing and the swim pull'),
-        ('acc', ['Prone Y-T-W raise', 'Prone Y-T-W raise', 'Prone Y-T-W raise'], 'Rear shoulders; protects the shoulders for swimming'),
+        (
+            'main',
+            ['Backpack bent-over row', 'Single-arm jerrycan row', 'Single-arm jerrycan row'],
+            JERRY + '. Back: a strong arm swing and upright posture late in the race',
+        ),
+        ('acc', ['Prone Y-T-W raise'] * 3, 'Rear shoulders; posture and swim shoulders'),
+        ('core', ['Side plank'] * 3, 'Time per side. Keeps the hips level when you are tired'),
+        ('core', ['Front plank', 'Front plank', 'Pallof press'], 'Trunk stiffness. Pallof press needs a band; Front plank if you have none'),
     ],
     'STR-D': [
         ('main', ['Backpack good morning', 'Backpack good morning', 'Single-leg Romanian deadlift'], BACKPACK + '. Hamstrings'),
@@ -493,10 +514,6 @@ STR = {
     'STR-R': [
         ('sec', ['Single-leg glute bridge'] * 3, 'Hips and hamstrings, light'),
         ('acc', ['Single-leg calf raise'] * 3, 'Calves and Achilles: protects you on the long run'),
-        ('acc', ['Water-bottle lateral raise'] * 3, 'Shoulders'),
-        ('acc', ['Bent-over rear-delt raise'] * 3, 'Rear shoulders'),
-        ('acc', ['Jerrycan hammer curl'] * 3, 'Arms and forearms'),
-        ('acc', ['Wrist curls (palms up and down)'] * 3, 'Forearms and grip'),
         ('core', ['Dead bug', 'Dead bug', 'Mountain climber'], 'Core'),
         ('core', ['Side plank'] * 3, 'Time per side'),
         ('core', ['Bird dog'] * 3, 'Back and hips'),
@@ -513,15 +530,16 @@ STR = {
 
 
 STR['STR-C'] = [
-    ('sec', ['Backpack Bulgarian split squat'] * 3, 'Back foot on a chair. Bodyweight first; add the backpack when 3 x 8 is easy. Reps per leg'),
-    ('main', ['Single-leg Romanian deadlift'] * 3, 'Hold a chair for balance. Reps per leg. Hamstrings and balance'),
-    ('ham', ['Towel hamstring curl', 'Towel hamstring curl', 'Nordic hamstring lower'], 'Hamstrings'),
-    ('sec', ['Step-up', 'Step-up', 'Step-up'], 'Sturdy chair or step, knee height. Backpack from level 2. Reps per leg: drive through the front heel'),
-    ('sec', ['Backpack thruster'] * 3, BACKPACK + '. Squat into an overhead press: legs and shoulders together, the HYROX wall-ball movement'),
+    (
+        'sec',
+        ['Step-up', 'Step-up', 'Step-up'],
+        'Sturdy chair or step, knee height. Backpack from level 2. Drive the knee up like a running stride. Reps per leg',
+    ),
+    ('sec', ['Reverse lunge', 'Backpack reverse lunge', 'Backpack walking lunge'], 'Reps per leg. Downhill control'),
+    ('main', ['Single-leg Romanian deadlift'] * 3, 'Hold a chair for balance at first. Reps per leg. Hamstrings and balance'),
     ('sec', ['Single-leg glute bridge'] * 3, 'Reps per leg. Glutes'),
-    ('acc', ['Single-leg calf raise'] * 3, 'Reps per leg. Calves and Achilles'),
     ('acc', ['Side-lying clam with kegel'] * 3, 'Reps per side. Hip strength keeps the knees stable'),
-    ('core', ['Side plank'] * 3, 'Time per side'),
+    ('plyo', ['A-skips', 'A-skips', 'A-skips'], 'Running drill as power work: tall, quick, light'),
 ]
 # knee-friendly versions used while a knee niggle is active: no deep or loaded knee bending
 STR['STR-A-KNEE'] = [
@@ -565,6 +583,8 @@ def strength_core(code, c):
             r = '30 s'
         if ex == 'Farmer carry':
             r, rest = {1: '30 m', 2: '40 m', 3: '50 m'}[lv], '60 s'
+        if ex == 'A-skips':
+            r = '2 x 20 m'
         if ex == 'Wrist curls (palms up and down)':
             r = '15 up + 12 down'
         if ex in ('Side-lying leg raise', 'Straight-leg raise', 'Side-lying clam with kegel'):
@@ -581,7 +601,9 @@ def strength_core(code, c):
         if c['kind'] == 'half_ironman' and code in ('STR-A', 'STR-B', 'STR-C', 'STR-D') and c['wtype'] == 'build':
             s = min(s, 3)
         tempo = '. Tempo: 3 s down, 1 s pause, 1 s up' if role in ('main', 'sec') else ''
-        blk = 'Main' if role in ('main', 'ham') else ('Core' if role == 'core' else 'Accessory')
+        if role == 'plyo':
+            tempo = ''
+        blk = 'Main' if role in ('main', 'ham', 'plyo') else ('Core' if role == 'core' else 'Accessory')
         rows.append((blk, ex, s, r, rest, f'{eff}. {load}{tempo}'))
     return rows
 
@@ -695,6 +717,20 @@ RUNI = {
 }
 
 
+def runwalk(km):
+    """Planned run-walk ratio for half-marathon long runs: the running part grows with the distance."""
+    if km < 9:
+        return '3 min run / 1 min walk'
+    if km >= 14:
+        return '5 min run / 1 min walk'
+    return '4 min run / 1 min walk'
+
+
+def runwalk_pace(rp):
+    """Running pace inside 5 min run / 1 min brisk walk (about 12:00 per km) that averages race pace rp."""
+    return 5 / (6 / rp - 1 / 12)
+
+
 def race_pace(c):
     """Target pace (min per km) for the next run race, or None."""
     r = c.get('next_race') or {}
@@ -721,11 +757,14 @@ def run_main(code, c):
             return f'{km:g} km easy, 1 min walk every 10 min; last 1 km steady (not 5 km pace)', 'Easy and slow: conversation pace'
         if wt == 'taper' and rp and c['weeks_to'] == 1:
             mid = max(2, round(km / 2))
+            rw = f' as 5 min run / 1 min walk, running about {fmt_pace(runwalk_pace(rp))}' if kind == 'runhalf' else ''
             return (
-                f'{km:g} km: {max(1, round((km - mid) * 0.6)):g} km easy, {mid:g} km at race pace{rp_txt}, then easy to the end. Rehearse race food and kit',
+                f'{km:g} km: {max(1, round((km - mid) * 0.6)):g} km easy, {mid:g} km at race pace{rp_txt}{rw}, then easy to the end. Rehearse race food and kit',
                 'Race pace should feel controlled',
             )
         walk = ', 1 min walk every 10 min' if km >= 9 else (', walk breaks allowed' if km >= 6 else '')
+        if kind == 'runhalf' and not knee:
+            walk = f' as planned run-walk: {runwalk(km)}'
         extra = ''
         if km >= 16:
             extra = '. Practise race-day food and water'
@@ -735,6 +774,17 @@ def run_main(code, c):
     if code == 'RUN-S':
         if wt == 'recovery':
             return '20 min very easy', 'Recovery week: very easy'
+        if kind == 'runhalf' and wt == 'build' and not knee:
+            reps = {7: '6 x 30 s', 6: '6 x 45 s', 5: '8 x 45 s', 3: '8 x 60 s'}.get(c['weeks_to'])
+            if reps:
+                return (
+                    f'Hill repeats: 15 min easy + drills, {reps} uphill at 8 out of 10 (walk down), 10 min easy',
+                    'VO2max and hill power for Goba and Moshi. Same effort on every repeat: heart rate up to 170 on the hill, back under 140 before the next one. The swim this evening stays easy',
+                )
+            return (
+                '20 to 25 min easy + 6 x 20 s strides uphill (a slope, bridge ramp or stairs)',
+                'Easy; uphill strides strong and relaxed, walk back down. They prepare your legs for the hills in Moshi. Short on purpose: the swim is this evening',
+            )
         return '20 to 25 min easy + 4 x 20 s strides', 'Easy; strides quick and relaxed, full recovery between them. Short on purpose: the swim is this evening'
     if code == 'RUN-E':
         if wt == 'recovery':
@@ -746,13 +796,16 @@ def run_main(code, c):
             mins = 25
         if knee:
             return f'{min(mins, 35)} min easy on flat ground', 'Easy: you can talk in full sentences'
+        if kind == 'runhalf':
+            return f'{mins} min easy', 'Easy: you can talk in full sentences. If heart rate passes 145, switch to 2 min run / 1 min walk rather than shuffling'
         return f'{mins} min easy', 'Easy: you can talk in full sentences'
     # RUN-I
     if wt == 'recovery':
         return '25 min very easy (recovery week, no intervals)', 'Easy'
     if wt == 'taper' and rp and c['weeks_to'] == 1:
         return (
-            f'Race-pace practice: 10 min easy, 2 x (8 min at race pace{rp_txt}, 3 min walk), 5 min easy',
+            f'Race-pace practice: 10 min easy, 2 x (8 min at race pace{rp_txt}, 3 min walk), 5 min easy'
+            + (f'. Then 3 x (5 min run at {fmt_pace(runwalk_pace(rp))} / 1 min walk): the race-day rhythm' if kind == 'runhalf' else ''),
             'Controlled, 6 to 7 out of 10: learn what race pace feels like'
             + ('. Flat ground; skip the race-pace parts if the knee is above 2 out of 10' if knee else ''),
         )
@@ -800,7 +853,28 @@ def run_rows(code, c, cfg):
     if 'strides' in main:
         n = int(main.split(' x 20 s strides')[0].split()[-1]) if ' x 20 s strides' in main else 4
         rows.append(('Strides', 'Strides', n, '20 s', 'walk back', 'After the easy part: fast and relaxed, about 85%, full recovery between them'))
+    if c['kind'] == 'runhalf' and code in ('RUN-L', 'RUN-I') and c['wtype'] != 'recovery':
+        rows.append(
+            (
+                'Pacing',
+                'Run-walk intervals',
+                1,
+                '',
+                '',
+                'First km is the slowest of the run. After every walk, come back at the same pace: no surges (on 5 Dec the surges after each walk took heart rate to 190)',
+            )
+        )
     if code != 'SHAKE':
+        rows.append(
+            (
+                'Breathing',
+                'Rhythmic breathing',
+                1,
+                '',
+                '',
+                'Easy parts: in for 3 steps, out for 2, through the nose when you can. Hard parts and hills: in 2, out 2, long hard breath out. Gasping means slow down',
+            )
+        )
         rows.append(
             (
                 'Form',
@@ -819,9 +893,9 @@ def run_rows(code, c, cfg):
         rows.append(
             (
                 'Fuel',
-                'During the run: water every 20 min; 2 dates or half a banana every 40 min after the first hour',
+                'During the run: 2 dates or half a banana every 30 to 40 min after the first hour; over 2 hours aim for the top of the range',
                 1,
-                '30 to 45 g carbs per hour',
+                '30 to 60 g carbs per hour',
                 '',
                 'Carry ORS or a pinch of salt in your bottle. Practise what you will use on race day',
             )
@@ -829,11 +903,11 @@ def run_rows(code, c, cfg):
     rows.append(
         (
             'Hydration',
-            'Water with a pinch of salt before and after',
+            'Water with a pinch of salt before; during: about 250 to 330 ml every 15 to 20 min',
             1,
-            '500 ml',
+            '500 ml before',
             '',
-            'Over 60 min: ORS afterwards. Weigh yourself before and after a long run: each kg lost = 1 L to drink back',
+            'Galpin equation: body weight in kg x 2 = ml every 15 to 20 min (about 165 ml for you), plus 50 to 100% in Dar heat. Over 60 min add salt or ORS (300 to 600 mg sodium per hour). Weigh before and after: drink back 1.25 to 1.5 L per kg lost',
         )
     )
     rows += stretch_rows('C-RUN', 'Cool-down stretch')
@@ -1140,6 +1214,22 @@ def race_rows(r, cfg):
     if r['type'] == 'run':
         km = r.get('run_km') or 10
         pace = t / km if t else None
+        if r.get('priority') == 'C':
+            plan = 'Race plan, pacing and heart rate in the note below. The first 2 km are the slowest; no surges after a walk or a hill.'
+            rows.append(('Race', race_title(r), 1, f'{km:g} km', '', plan))
+            rows.append(
+                (
+                    'Before',
+                    'Breakfast 2 to 3 h before the start: familiar food (ndizi, wali, bread with honey), plus 500 ml water',
+                    1,
+                    '',
+                    '',
+                    'Nothing new on race day.',
+                )
+            )
+            if r.get('note'):
+                rows.append(('Note', r['note'], 1, '', '', ''))
+            return rows
         plan = (
             (f'Target pace {fmt_pace(pace)}. Start 30 s/km slower for the first 2 km, then settle. ' if pace else '')
             + ('A 1 min walk every 9 to 10 min or at every water station is fine. ' if km >= 8 else '')

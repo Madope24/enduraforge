@@ -1048,6 +1048,107 @@ H(
     'As in the plan',
 )
 H(
+    'Pogo hops',
+    'Plyometrics',
+    'Calves, Achilles and ankle stiffness: running economy',
+    'Teaches the ankles and calves to act like springs, so each running step costs less energy. One of the simplest ways to improve running economy at home.',
+    'Flat, firm ground or a mat. Shoes on. No equipment.',
+    [
+        'Stand tall, feet hip-width, arms relaxed.',
+        'Hop up and down using mainly the ankles: knees only slightly bent.',
+        'Spend as little time on the ground as possible: think "the floor is hot".',
+        'Land softly on the balls of the feet, heels kissing the ground.',
+        'Keep a steady rhythm, about 2 hops per second.',
+    ],
+    'Breathe normally; do not hold your breath.',
+    'Springy. Quiet. Hot floor.',
+    'Bending the knees deeply; loud heavy landings; jumping high instead of quick.',
+    'Smaller hops, or skip with a rope action and no rope.',
+    'Single-leg pogo hops.',
+    '2 to 3 x 20 to 25 contacts, 60 s rest',
+)
+H(
+    'Single-leg pogo hops',
+    'Plyometrics',
+    'One-leg spring and balance for hills and fast running',
+    'Running is a series of single-leg hops. This builds ankle stiffness and balance on each leg separately.',
+    'Flat ground, a wall or chair nearby for a fingertip touch at first.',
+    [
+        'Stand on one leg, knee soft, hips level.',
+        'Hop in place with small, quick contacts using the ankle.',
+        'Keep the knee in line with the toes; do not let it cave in.',
+        'Do all reps on one leg, then switch.',
+    ],
+    'Breathe normally.',
+    'Quick and quiet. Hips level. Knee over toes.',
+    'Hopping too high; knee caving in; landing flat-footed and loud.',
+    'Two-leg pogo hops.',
+    'Hop forward and back over a line.',
+    '2 to 3 x 15 per leg, 60 s rest',
+)
+H(
+    'Hill repeats',
+    'Running',
+    'VO2max, leg power and hill strength',
+    'Short hard efforts uphill raise VO2max and leg power with less pounding than fast running on the flat. They prepare you for Goba and Moshi.',
+    'A steady slope of about 50 to 150 m (a road, bridge ramp or long stairs). Heart rate on the watch.',
+    [
+        'Warm up with 15 min easy running and drills.',
+        'Run up the hill hard but controlled, about 8 out of 10, for the time set in the plan.',
+        'Short quick steps, lean slightly from the ankles, drive the arms.',
+        'Walk or jog slowly back down: that is the recovery. Start the next one when breathing settles.',
+        'Every repeat the same effort: the last one should be as good as the first.',
+        'Finish with 10 min easy and the cool-down stretches.',
+    ],
+    'Rhythmic breathing: breathe in for 2 steps, out for 2 steps. Breathe out hard on the steepest part.',
+    'Short steps. Drive the arms. Eyes up the hill.',
+    'Sprinting the first one; long overstriding steps; running back down fast.',
+    'Fewer repeats or a gentler slope.',
+    'Longer repeats (60 to 90 s) or two more repeats.',
+    '6 to 8 x 30 to 60 s uphill, walk down',
+)
+H(
+    'Rhythmic breathing (running)',
+    'Running',
+    'Breathing control (pumzi) when running',
+    'A steady breathing rhythm keeps you calm, uses the diaphragm and stops panic breathing on hills and hard efforts.',
+    'Any run.',
+    [
+        'Easy running: breathe in for 3 steps, out for 2 steps (or in 3, out 3). Through the nose as much as you can.',
+        'Hard running and hills: in for 2 steps, out for 1 or 2 steps, through the mouth.',
+        'Breathe into the belly: the stomach moves out on the breath in.',
+        'If you are gasping, slow down until the rhythm comes back.',
+        'After a hard effort: one double breath in through the nose, then a long breath out (the physiological sigh) to calm down fast.',
+    ],
+    'Long full breaths out matter more than big breaths in.',
+    'Belly breathing. Long breath out. Rhythm with your steps.',
+    'Short chest breathing; holding the breath on hills; gasping instead of slowing down.',
+    'Walk and breathe in 4 steps, out 4 steps.',
+    'Nose-only breathing for the whole easy run.',
+    'Every run',
+)
+H(
+    'Run-walk intervals',
+    'Running',
+    'Pacing discipline, endurance, keeping heart rate in control',
+    'Planned walk breaks let you run at your natural pace (about 8:00 to 9:00 per km) without heart rate climbing to 175 to 190. On 5 Dec unplanned walks of up to 14 minutes cost you about 27 minutes; short planned walks cost about 1 minute each.',
+    'Watch: a run/walk alert (on the Forerunner 735XT: Run settings > Alerts > Run/Walk) set to the plan, for example run 4:00, walk 1:00. Heart rate on the main screen.',
+    [
+        'Do the warm-up, then start the first running part slower than you want: the first km is the slowest of the run.',
+        'Run until the watch beeps, even if you feel fresh. Walk briskly (arms swinging, about 12:00 per km) until it beeps again, even if you feel ready to run.',
+        'Start each running part at the same pace as the last one. No surges after a walk: check lap pace within 30 seconds.',
+        'Drink during the walk parts, not while running.',
+        'If heart rate goes past the limit on the plan while running, slow the running part down; do not lengthen the walk.',
+        'In the last 2 km of a race you may drop the walks if you feel strong.',
+    ],
+    'Steady while running; long slow breaths out during each walk.',
+    'Beep, walk, beep, run. Same pace every time. Short quick steps.',
+    'Running until you are forced to walk; long walks; sprinting after a walk to win back time; skipping walks early because you feel good.',
+    'More walk: 2 min run / 1 min walk.',
+    'Less walk: 5 or 6 min run / 1 min walk, or drop the walks for the last 2 km.',
+    'As in the plan',
+)
+H(
     'Interval and race-pace running',
     'Running',
     'Speed, race pace, heart and lungs at higher effort',
@@ -1203,6 +1304,10 @@ def row_link(code: str, block: str, name: str) -> str | None:
     n = link(name)
     if n:
         return n
+    if block == 'Main' and code == 'RUN-S' and name.startswith('Hill repeats'):
+        return 'Hill repeats'
+    if block == 'Breathing' and code.startswith('RUN'):
+        return 'Rhythmic breathing (running)'
     if block == 'Main' and code in RUN_MAIN_LINK:
         return RUN_MAIN_LINK[code]
     if block == 'Strides':

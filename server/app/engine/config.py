@@ -99,6 +99,15 @@ DEFAULT_CONFIG: dict[str, Any] = {
             'note': 'Target: under 1 h 40 (10:00 per km). If the knee is sore on the day, run 10:30 per km and finish around 1 h 45.',
         },
         {
+            'id': 'rgoba',
+            'name': 'Goba Hills 10 km (corporate race)',
+            'type': 'run',
+            'date': '2027-01-23',
+            'priority': 'C',
+            'run_km': 10.0,
+            'note': 'Full effort on a hilly course, start 06:00. Goal 1:25 to 1:30 (about 8:30 to 9:00 per km); 1:20 is the stretch goal for a later flat 10 km. First 2 km at 9:00 per km. Run continuously on flats and gentle hills; on steep uphills switch to short quick steps or a power-walk with hands on thighs, never chase anyone uphill. Downhills: short quick steps and let gravity do the work. Heart rate under 170 until 7 km, then everything you have. Walk 15 s through water stations. Afterwards 1 to 2 km very easy jog.',
+        },
+        {
             'id': 'rhalf',
             'name': 'Kilimanjaro half marathon',
             'type': 'run',
