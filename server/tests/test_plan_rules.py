@@ -98,7 +98,17 @@ def test_mobility_and_kegels_every_day():
     for d in PLAN['days']:
         assert d['mobility'] and d['kegels'], d['date']
     circuit = [r['ex'] for r in SES['8-STR-A']['rows'] if r['block'] == 'Kegel finisher']
-    assert circuit == ['Slow kegel holds', 'Quick kegel squeezes', 'Kegel glute bridge', 'Deep squat hold with kegel', 'Relaxation breathing']
+    assert circuit == [
+        'Kegel glute bridge',
+        'Side-lying clam with kegel',
+        'Bridge march with kegel',
+        'Deep squat hold with kegel',
+        'Hip 90/90 switches',
+        'Happy baby breathing',
+    ]
+    for code in ('7-MOB', '9-MOB'):
+        kegels = [r['ex'] for r in SES[code]['rows'] if r['block'] == 'Kegels']
+        assert 'Slow kegel holds' not in kegels and 'Kegel glute bridge' in kegels
 
 
 def test_garmin_miles_are_detected_and_converted():

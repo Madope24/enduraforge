@@ -422,11 +422,13 @@ def warmup_text(code):
 
 
 KEGEL_CIRCUIT = [
-    ('Slow kegel holds', 2, '8', 'Lying down: squeeze and lift for 5 s (8 s from the second week), then relax fully for 10 s'),
-    ('Quick kegel squeezes', 2, '10', 'A strong 1 s squeeze, then 2 s of full relaxation'),
+    # hip and thigh movements with the pelvic floor working, rather than squeezes on their own
     ('Kegel glute bridge', 2, '10', 'Lift the pelvic floor first, then the hips; hold 3 s at the top; lower and relax fully'),
-    ('Deep squat hold with kegel', 2, '20 s', 'Deepest comfortable squat, gentle half-strength squeeze, breathing normally'),
-    ('Relaxation breathing', 1, '6 slow breaths', 'Let the pelvic floor drop and relax on every breath in'),
+    ('Side-lying clam with kegel', 2, '12 per side', 'Knees bent, feet together: lift the pelvic floor, open the top knee, hold 2 s, lower and relax'),
+    ('Bridge march with kegel', 2, '8 per side', 'Hold a bridge with the pelvic floor lifted; lift one foot a few cm, then the other, hips level'),
+    ('Deep squat hold with kegel', 2, '20 s', 'Deepest comfortable squat, knees pushed out, gentle half-strength lift, breathing normally'),
+    ('Hip 90/90 switches', 1, '8 per side', 'Sit with both knees bent at 90 degrees; rotate both knees to the other side slowly, tall back'),
+    ('Happy baby breathing', 1, '6 slow breaths', 'On your back, hold the feet with knees wide; let the pelvic floor drop and relax on every breath in'),
 ]
 # while a knee niggle is active the deep squat hold is swapped for a floor exercise
 KEGEL_CIRCUIT_KNEE = [
@@ -434,7 +436,7 @@ KEGEL_CIRCUIT_KNEE = [
     for x in KEGEL_CIRCUIT
 ]
 KEGEL = [('Kegel circuit (10 min)', KEGEL_CIRCUIT), ('Kegel circuit, knee-friendly (10 min)', KEGEL_CIRCUIT_KNEE)]
-KEGEL_DAILY = 'Kegels twice a day, 5 min each (morning and evening): 1 x 10 slow holds (5 s squeeze, 10 s relax), 1 x 10 quick squeezes, 6 relaxation breaths. Relax fully between squeezes.'
+KEGEL_DAILY = 'Kegel hip routine twice a day, 5 min each (morning and evening): kegel glute bridge 10, side-lying clam with kegel 10 per side, deep squat hold with kegel 20 s, happy baby breathing 6 breaths. Relax fully after each rep.'
 
 
 def kegel_for(code, w, knee=False):
@@ -1320,9 +1322,10 @@ def session_rows(code, c, cal, d):
             [('Main', 'Easy walk', 1, '20 to 30 min', '', 'Conversation pace. Keeps the legs loose without loading them')]
             + stretch_rows('M-FLOW', 'Mobility')
             + [
-                ('Kegels', 'Slow kegel holds', 1, '10', '', 'Lying down: squeeze and lift for 5 s, then relax fully for 10 s'),
-                ('Kegels', 'Quick kegel squeezes', 1, '10', '', 'A strong 1 s squeeze, then 2 s of full relaxation'),
-                ('Kegels', 'Relaxation breathing', 1, '6 slow breaths', '', 'Let the pelvic floor drop and relax on every breath in'),
+                ('Kegels', 'Kegel glute bridge', 1, '10', '', 'Lift the pelvic floor first, then the hips; hold 3 s at the top; lower and relax fully'),
+                ('Kegels', 'Side-lying clam with kegel', 1, '10 per side', '', 'Lift the pelvic floor, open the top knee, hold 2 s, lower and relax'),
+                ('Kegels', 'Deep squat hold with kegel', 1, '20 s', '', 'Knees pushed out, gentle lift, breathing normally'),
+                ('Kegels', 'Happy baby breathing', 1, '6 slow breaths', '', 'Let the pelvic floor drop and relax on every breath in'),
             ]
         )
     if code == 'REST':
