@@ -714,8 +714,9 @@ WARMUPS = [
     ),
     (
         'AM-MOB',
-        'Morning mobility (7 min, any day, before work)',
+        'Morning mobility and breathing (9 min, any day, before work)',
         [
+            ('Diaphragm breathing', '2 min: 4 s in through the nose, belly rises; 6 s out'),
             ('Cat-cow', '8 slow reps'),
             ('Thoracic open book', '6 each side'),
             ('Half-kneeling hip flexor stretch', '30 s each side'),

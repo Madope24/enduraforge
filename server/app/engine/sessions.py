@@ -460,32 +460,46 @@ def scheme(role, c, light=False):
         'acc': (sets, '12 to 15', '45 s', eff),
         'ham': (sets, {1: '8', 2: '5', 3: '6'}[lv], '90 s', 'Slow lowering, 4 s'),
         'core': (sets, {1: '30 s', 2: '40 s', 3: '50 s'}[lv], '30 s', 'Full tension, keep breathing'),
+        'plyo': (
+            min(sets, 3),
+            {1: '20 contacts', 2: '25 contacts', 3: '15 per leg'}[lv],
+            '60 s',
+            'Quick, light, quiet contacts: stop the set when they get heavy',
+        ),
     }[role]
 
 
 BACKPACK = 'Backpack 6 to 15 kg (books, water bottles or sand in bags)'
 JERRY = 'Jerrycan 10 to 20 L (1 L of water = 1 kg)'
 STR = {
+    # concise running-strength sessions (about 30 min): single-leg strength, hamstrings, calves and stiff ankles for speed
     'STR-A': [
-        ('main', ['Backpack goblet squat', 'Backpack pause squat', 'Backpack Bulgarian split squat'], BACKPACK + '. Quads and glutes'),
-        ('main', ['Jerrycan Romanian deadlift', 'Single-leg Romanian deadlift', 'Single-leg Romanian deadlift'], JERRY + '. Hamstrings'),
-        ('ham', ['Hamstring walkout', 'Towel hamstring curl', 'Nordic hamstring lower'], 'Hamstrings. For the Nordic, hook the heels under a heavy bed'),
-        ('sec', ['Reverse lunge', 'Backpack reverse lunge', 'Backpack walking lunge'], 'Reps per leg'),
-        ('sec', ['Glute bridge', 'Single-leg glute bridge', 'Backpack hip thrust'], 'Glutes and hamstrings'),
-        ('acc', ['Calf raise on a step', 'Single-leg calf raise', 'Single-leg calf raise'], 'Calves and Achilles. Step, door threshold or thick book'),
-        ('acc', ['Farmer carry', 'Farmer carry', 'Farmer carry'], JERRY + ' in each hand. Grip, forearms, shoulders and legs: the HYROX farmers carry'),
-        ('core', ['Front plank', 'Side plank', 'Pallof press'], 'Core and lower back. Pallof press needs a band; Side plank if you have none'),
+        (
+            'main',
+            ['Backpack goblet squat', 'Backpack Bulgarian split squat', 'Backpack Bulgarian split squat'],
+            BACKPACK + '. Quads and glutes: hill power. Reps per leg on the split squat',
+        ),
+        ('main', ['Single-leg Romanian deadlift'] * 3, JERRY + ' in the opposite hand. Hamstrings, glutes and balance. Reps per leg'),
+        (
+            'ham',
+            ['Towel hamstring curl', 'Towel hamstring curl', 'Nordic hamstring lower'],
+            'Hamstrings: protects them when you run faster. For the Nordic, hook the heels under a heavy bed',
+        ),
+        ('acc', ['Single-leg calf raise'] * 3, 'Calves and Achilles: your push-off on hills. Slow down, quick up. Reps per leg'),
+        ('plyo', ['Pogo hops', 'Pogo hops', 'Single-leg pogo hops'], 'Stiff, springy ankles = less effort per step. Flat ground, short contacts'),
+        ('core', ['Side plank'] * 3, 'Time per side. Keeps the hips level when you are tired'),
     ],
     'STR-B': [
-        ('main', ['Pike push-up', 'Backpack overhead press', 'Feet-elevated pike push-up'], 'Shoulders first while you are fresh'),
         ('main', ['Incline push-up', 'Push-up', 'Feet-elevated push-up'], 'Chest, shoulders, triceps'),
-        ('main', ['Backpack bent-over row', 'Single-arm jerrycan row', 'Single-arm jerrycan row'], JERRY + '. Back and biceps (replaces pull-ups)'),
-        ('sec', ['Water-bottle lateral raise', 'Water-bottle lateral raise', 'Water-bottle front raise'], '1.5 L bottles. Shoulder width'),
-        ('sec', ['Chair dip', 'Overhead triceps extension', 'Chair dip'], 'Triceps'),
-        ('acc', ['Jerrycan biceps curl', 'Jerrycan hammer curl', 'Jerrycan hammer curl'], JERRY + '. Biceps and forearms'),
-        ('acc', ['Wrist curls (palms up and down)'] * 3, 'Forearms and grip for HYROX carries and the sled pull'),
-        ('acc', ['Bent-over rear-delt raise'] * 3, '1.5 L bottles. Rear shoulders: balances the pressing and the swim pull'),
-        ('acc', ['Prone Y-T-W raise', 'Prone Y-T-W raise', 'Prone Y-T-W raise'], 'Rear shoulders; protects the shoulders for swimming'),
+        (
+            'main',
+            ['Backpack bent-over row', 'Single-arm jerrycan row', 'Single-arm jerrycan row'],
+            JERRY + '. Back: a strong arm swing and upright posture late in the race',
+        ),
+        ('main', ['Pike push-up', 'Backpack overhead press', 'Feet-elevated pike push-up'], 'Shoulders'),
+        ('acc', ['Prone Y-T-W raise'] * 3, 'Rear shoulders; protects the shoulders for swimming'),
+        ('acc', ['Farmer carry'] * 3, JERRY + ' in each hand. Grip, forearms and a tall trunk'),
+        ('core', ['Front plank', 'Side plank', 'Pallof press'], 'Core. Pallof press needs a band; Side plank if you have none'),
     ],
     'STR-D': [
         ('main', ['Backpack good morning', 'Backpack good morning', 'Single-leg Romanian deadlift'], BACKPACK + '. Hamstrings'),
@@ -499,10 +513,6 @@ STR = {
     'STR-R': [
         ('sec', ['Single-leg glute bridge'] * 3, 'Hips and hamstrings, light'),
         ('acc', ['Single-leg calf raise'] * 3, 'Calves and Achilles: protects you on the long run'),
-        ('acc', ['Water-bottle lateral raise'] * 3, 'Shoulders'),
-        ('acc', ['Bent-over rear-delt raise'] * 3, 'Rear shoulders'),
-        ('acc', ['Jerrycan hammer curl'] * 3, 'Arms and forearms'),
-        ('acc', ['Wrist curls (palms up and down)'] * 3, 'Forearms and grip'),
         ('core', ['Dead bug', 'Dead bug', 'Mountain climber'], 'Core'),
         ('core', ['Side plank'] * 3, 'Time per side'),
         ('core', ['Bird dog'] * 3, 'Back and hips'),
@@ -519,14 +529,15 @@ STR = {
 
 
 STR['STR-C'] = [
-    ('sec', ['Backpack Bulgarian split squat'] * 3, 'Back foot on a chair. Bodyweight first; add the backpack when 3 x 8 is easy. Reps per leg'),
-    ('main', ['Single-leg Romanian deadlift'] * 3, 'Hold a chair for balance. Reps per leg. Hamstrings and balance'),
-    ('ham', ['Towel hamstring curl', 'Towel hamstring curl', 'Nordic hamstring lower'], 'Hamstrings'),
-    ('sec', ['Step-up', 'Step-up', 'Step-up'], 'Sturdy chair or step, knee height. Backpack from level 2. Reps per leg: drive through the front heel'),
-    ('sec', ['Backpack thruster'] * 3, BACKPACK + '. Squat into an overhead press: legs and shoulders together, the HYROX wall-ball movement'),
+    (
+        'sec',
+        ['Step-up', 'Step-up', 'Step-up'],
+        'Sturdy chair or step, knee height. Backpack from level 2. Drive the knee up like a running stride. Reps per leg',
+    ),
+    ('sec', ['Reverse lunge', 'Backpack reverse lunge', 'Backpack walking lunge'], 'Reps per leg. Downhill control'),
     ('sec', ['Single-leg glute bridge'] * 3, 'Reps per leg. Glutes'),
-    ('acc', ['Single-leg calf raise'] * 3, 'Reps per leg. Calves and Achilles'),
     ('acc', ['Side-lying clam with kegel'] * 3, 'Reps per side. Hip strength keeps the knees stable'),
+    ('plyo', ['A-skips', 'A-skips', 'A-skips'], 'Running drill as power work: tall, quick, light. 2 x 20 m per set'),
     ('core', ['Side plank'] * 3, 'Time per side'),
 ]
 # knee-friendly versions used while a knee niggle is active: no deep or loaded knee bending
@@ -571,6 +582,8 @@ def strength_core(code, c):
             r = '30 s'
         if ex == 'Farmer carry':
             r, rest = {1: '30 m', 2: '40 m', 3: '50 m'}[lv], '60 s'
+        if ex == 'A-skips':
+            r = '2 x 20 m'
         if ex == 'Wrist curls (palms up and down)':
             r = '15 up + 12 down'
         if ex in ('Side-lying leg raise', 'Straight-leg raise', 'Side-lying clam with kegel'):
@@ -587,7 +600,9 @@ def strength_core(code, c):
         if c['kind'] == 'half_ironman' and code in ('STR-A', 'STR-B', 'STR-C', 'STR-D') and c['wtype'] == 'build':
             s = min(s, 3)
         tempo = '. Tempo: 3 s down, 1 s pause, 1 s up' if role in ('main', 'sec') else ''
-        blk = 'Main' if role in ('main', 'ham') else ('Core' if role == 'core' else 'Accessory')
+        if role == 'plyo':
+            tempo = ''
+        blk = 'Main' if role in ('main', 'ham', 'plyo') else ('Core' if role == 'core' else 'Accessory')
         rows.append((blk, ex, s, r, rest, f'{eff}. {load}{tempo}'))
     return rows
 
@@ -759,6 +774,12 @@ def run_main(code, c):
         if wt == 'recovery':
             return '20 min very easy', 'Recovery week: very easy'
         if kind == 'runhalf' and wt == 'build' and not knee:
+            reps = {7: '6 x 30 s', 6: '6 x 45 s', 5: '8 x 45 s', 3: '8 x 60 s'}.get(c['weeks_to'])
+            if reps:
+                return (
+                    f'Hill repeats: 15 min easy + drills, {reps} uphill at 8 out of 10 (walk down), 10 min easy',
+                    'VO2max and hill power for Goba and Moshi. Same effort on every repeat: heart rate up to 170 on the hill, back under 140 before the next one. The swim this evening stays easy',
+                )
             return (
                 '20 to 25 min easy + 6 x 20 s strides uphill (a slope, bridge ramp or stairs)',
                 'Easy; uphill strides strong and relaxed, walk back down. They prepare your legs for the hills in Moshi. Short on purpose: the swim is this evening',
@@ -843,6 +864,16 @@ def run_rows(code, c, cfg):
             )
         )
     if code != 'SHAKE':
+        rows.append(
+            (
+                'Breathing',
+                'Rhythmic breathing',
+                1,
+                '',
+                '',
+                'Easy parts: in for 3 steps, out for 2, through the nose when you can. Hard parts and hills: in 2, out 2, long hard breath out. Gasping means slow down',
+            )
+        )
         rows.append(
             (
                 'Form',
@@ -1183,7 +1214,7 @@ def race_rows(r, cfg):
         km = r.get('run_km') or 10
         pace = t / km if t else None
         if r.get('priority') == 'C':
-            plan = 'A training race inside the half-marathon build: controlled effort, run-walk and heart rate as in the note below. First km is the slowest; no surges after a walk.'
+            plan = 'Race plan, pacing and heart rate in the note below. The first 2 km are the slowest; no surges after a walk or a hill.'
             rows.append(('Race', race_title(r), 1, f'{km:g} km', '', plan))
             rows.append(
                 (

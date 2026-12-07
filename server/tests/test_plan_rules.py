@@ -91,7 +91,7 @@ def test_knee_care_while_the_niggle_is_active():
     assert [w['long_run_km'] for w in PLAN['weeks'] if '2026-11-09' <= w['start'] <= '2026-11-16'] == [8.0, 8.0]
     healthy = build_plan({'injury': None})
     assert not any(d['knee_care'] for d in healthy['days'])
-    assert any('Bulgarian' in r['ex'] for r in healthy['sessions']['4-STR-C']['rows'])
+    assert any('lunge' in r['ex'].lower() for r in healthy['sessions']['4-STR-C']['rows'])
 
 
 def test_mobility_and_kegels_every_day():
@@ -367,3 +367,15 @@ def test_half_marathon_long_runs_use_planned_run_walk():
     assert '5 min run / 1 min walk' in s['12-RUN-L']['summary']
     assert 'running about 8:04/km' in s['14-RUN-L']['summary']
     assert 'uphill' in s['9-RUN-S']['summary']
+
+
+def test_concise_running_strength_and_vo2_work():
+    s = PLAN['sessions']
+    for code in ('STR-A', 'STR-B', 'STR-C'):
+        work = [r for r in s[f'9-{code}']['rows'] if r['block'] in ('Main', 'Accessory', 'Core')]
+        assert len(work) <= 6, code
+    assert any('pogo' in r['ex'].lower() for r in s['9-STR-A']['rows'])
+    assert s['9-RUN-S']['summary'].startswith('Hill repeats')
+    assert any(r['block'] == 'Breathing' and r['lib'] == 'Rhythmic breathing (running)' for r in s['9-RUN-E']['rows'])
+    goba = s['13-RACE-2027-01-23']
+    assert any('1:25 to 1:30' in r['ex'] for r in goba['rows'])

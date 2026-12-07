@@ -105,7 +105,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
             'date': '2027-01-23',
             'priority': 'C',
             'run_km': 10.0,
-            'note': 'Hilly course in Goba, start 06:00, two weeks before Moshi: a hard training run, not an all-out race. Run-walk 4 min / 1 min, walk the steep uphills with hands on thighs, run downhills with short quick steps. Heart rate under 165 until 8 km. Then 2 km very easy jog as cool-down: it replaces the 17 km long run.',
+            'note': 'Full effort on a hilly course, start 06:00. Goal 1:25 to 1:30 (about 8:30 to 9:00 per km); 1:20 is the stretch goal for a later flat 10 km. First 2 km at 9:00 per km. Run continuously on flats and gentle hills; on steep uphills switch to short quick steps or a power-walk with hands on thighs, never chase anyone uphill. Downhills: short quick steps and let gravity do the work. Heart rate under 170 until 7 km, then everything you have. Walk 15 s through water stations. Afterwards 1 to 2 km very easy jog.',
         },
         {
             'id': 'rhalf',
