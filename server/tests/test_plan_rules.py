@@ -25,7 +25,8 @@ def test_plan_covers_the_calendar():
     assert PLAN['start'] == '2026-10-27' and PLAN['end'] == '2027-08-22'
     assert DAYS['2026-12-05']['race'].startswith('10 KM RACE')
     assert DAYS['2027-02-07']['race'].startswith('KILIMANJARO HALF MARATHON')
-    assert DAYS['2027-06-12']['race'].startswith('HYROX')
+    assert DAYS['2027-04-30']['race'].startswith('HYROX')
+    assert DAYS['2027-01-23']['race'].startswith('GOBA HILLS 10 KM')
     assert DAYS['2027-07-11']['race'].startswith('OLYMPIC TRIATHLON')
     assert DAYS['2027-08-22']['race'].startswith('IRONMAN 70.3')
     assert '35 km' not in ' '.join(d['race'] or '' for d in PLAN['days'])  # undated race is not placed
@@ -105,6 +106,7 @@ def test_mobility_and_kegels_every_day():
         'Deep squat hold with kegel',
         'Hip 90/90 switches',
         'Happy baby breathing',
+        'Reverse kegel breathing',
     ]
     for code in ('7-MOB', '9-MOB'):
         kegels = [r['ex'] for r in SES[code]['rows'] if r['block'] == 'Kegels']
@@ -403,3 +405,27 @@ def test_exercise_photos_are_bundled():
     for e in PLAN['library']:
         for path in e.get('images', []):
             assert (app / path).is_file(), path
+
+
+def test_hyrox_april_swim_goals_and_injury_prevention():
+    goals = {g['id']: g for g in PLAN['goals']}
+    assert goals['Goal 3']['deadline'] == '2027-04-30'
+    assert goals['Goal 15']['target'] == 80 and goals['Goal 14']['target'] == 3000
+    assert DAYS['2027-07-30']['pm'].startswith('40-SWIM-E-2027-07-30')
+    assert '3,000 m CONTINUOUS TIME TRIAL' in SES[DAYS['2027-07-30']['pm']]['summary']
+    # the non-stop swim restarts from the logged 448 m and stays on Fridays in every phase (Sundays have no pool)
+    assert '600 m Non-stop' in SES[DAYS['2026-12-18']['pm']]['summary']
+    for d in PLAN['days']:
+        if d['weekday'].startswith('Sun'):
+            assert not any(c.startswith('SWIM') for c in codes(d)), d['date']
+    fri = [d for d in PLAN['days'] if d['weekday'].startswith('Fri') and '2027-05-01' <= d['date'] <= '2027-07-29']
+    assert all(any(c == 'SWIM-E' for c in codes(d)) for d in fri if d['week_type'] == 'build')
+    sunday = [r['ex'] for r in SES['9-STR-R']['rows']]
+    for ex in ('Tibialis raise', 'Eccentric heel drop', 'Copenhagen plank'):
+        assert ex in sunday
+    assert any(r['block'] == 'Splits' for r in SES['9-MOB']['rows'])
+    b = [r['block'] for r in SES['9-STR-B']['rows']] + [r['block'] for r in SES['10-STR-B']['rows']]
+    assert 'HIIT finisher' in b
+    hiit = [k for k, v in SES.items() if k.endswith('-STR-B') and any(r['block'] == 'HIIT finisher' for r in v['rows'])]
+    assert 4 <= len(hiit) <= 14  # occasional, not weekly
+    assert not any(r['block'] == 'HIIT finisher' for r in SES['13-STR-B']['rows'])  # Goba race week

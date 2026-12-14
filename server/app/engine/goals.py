@@ -121,8 +121,9 @@ def build_goals(cfg, cal):
     # ---- races
     for r in cal.races:
         gid = r.get('goal_id')
-        if not gid or r.get('priority') == 'C':
+        if not gid:
             continue
+        optional = r.get('priority') == 'C'  # a training race: its own goal, but no long-run milestones of its own
         rd = D(r['date'])
         t = r.get('target_min')
         if r['type'] == 'run':
@@ -146,7 +147,7 @@ def build_goals(cfg, cal):
             prev_race = max([D(x['date']) for x in cal.key_races if D(x['date']) < rd], default=start - dt.timedelta(days=1))
             best = 0.0
             anchor = D(cfg.get('baseline', {}).get('long_run_date')) if cfg.get('baseline', {}).get('long_run_date') else start
-            for c in cal.weeks:
+            for c in [] if optional else cal.weeks:
                 sat = c['monday'] + dt.timedelta(days=5)
                 if prev_race < sat < rd and sat >= anchor and c['wtype'] == 'build' and c['long_km'] and c['long_km'] >= best + 1.5 and c['long_km'] >= 5:
                     best = c['long_km']
@@ -249,6 +250,39 @@ def build_goals(cfg, cal):
         'Higher',
         'maxswim',
     )
+
+    # ---- long swim: 3,000 m continuous, the Ironman-swim goal
+    sl = cfg.get('swim_long') or {}
+    if sl.get('target_m') and sl.get('by'):
+        by = D(sl['by'])
+        tm, tmm = sl.get('target_min'), sl['target_m']
+        test = cal.swim_long_test or by
+        per100 = f'{tm * 60 / (tmm / 100) // 60:.0f}:{tm * 60 / (tmm / 100) % 60:02.0f}' if tm else ''
+        G(
+            'Goal 14',
+            'Swimming',
+            f'Swim {tmm:,} m continuous' + (f' in under {tm} min' if tm else ''),
+            f'Swim {tmm:,} m of continuous freestyle'
+            + (f' in under {tm} minutes ({per100} per 100 m)' if tm else '')
+            + f', tested on {test:%a %d %b %Y}, before the 70.3 on {by:%d %b %Y}.',
+            'Longest non-stop swim (m) after every Friday swim; the time on test day.',
+            'A stretch goal: in December 2026 the non-stop pace was 3:29 per 100 m. The Friday non-stop swim grows to about 2,800 m by late July, technique swims hold pace work, and the 1,500 m test on 12 March is the halfway mark. 1:00 to 1:10 for 3 km would already be a big step.',
+            'Twice the 70.3 swim distance, so race day feels easy.',
+            by,
+            'm',
+            None,
+            tmm,
+            'Higher',
+            'maxswim',
+        )
+        lastm = 1500
+        for c in cal.weeks:
+            fri = c['monday'] + dt.timedelta(days=4)
+            v = c['swim_cont'] or 0
+            if (cal.swim_test or start) < fri < test and c['wtype'] in ('build', 'recovery') and v >= lastm + 500:
+                lastm = v
+                M('Goal 14', fri, f'Swim {v:,} m non-stop', 'm', v, 'Higher', 'maxswim')
+        M('Goal 14', test, f'GOAL: {tmm:,} m continuous' + (f' under {tm} min' if tm else '') + ' (test day)', 'm', tmm, 'Higher', 'maxswim')
 
     # ---- strength, sleep, protein
     s_due = min(end, start + dt.timedelta(days=180))

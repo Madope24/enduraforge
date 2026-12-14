@@ -98,10 +98,10 @@ PEAK_SWIM = {
     'runhalf': 1500,
     'runlong': 1500,
     'runbase': 1500,
-    'tribase': 1800,
-    'hyrox': 1800,
-    'olympic': 1900,
-    'half_ironman': 2300,
+    'tribase': 2000,
+    'hyrox': 2000,
+    'olympic': 2500,
+    'half_ironman': 3000,
 }
 PEAK_RIDE = {'tribase': 150, 'hyrox': 150, 'olympic': 180, 'half_ironman': 240}
 
@@ -144,6 +144,9 @@ class Calendar:
         self.ram = (D(ram['start']), D(ram['end'])) if ram else None
         self.bike_start = D(cfg.get('bike_start')) if cfg.get('bike_start') else None
         self.swim_test = D(cfg.get('swim_test')) if cfg.get('swim_test') else None
+        sl = cfg.get('swim_long') or {}
+        self.swim_long_test = D(sl['test']) if sl.get('test') else None
+        self.swim_long = sl
         self.fast_days = tuple(cfg.get('fasting', {}).get('weekdays', []))
         self.two = cfg.get('preferences', {}).get('two_sessions', True)
         self.race_on = {D(r['date']): r for r in self.races}
@@ -205,6 +208,8 @@ class Calendar:
             race=in_week[0] if in_week else None,
             ramadan_days=ram_days,
             block_week=0,
+            gym=bool(self.cfg.get('gym_from')) and sun >= D(self.cfg['gym_from']),
+            c_race=any(r.get('priority') == 'C' and mon <= D(r['date']) <= sun for r in self.races),
         )
 
     def _progress(self):
@@ -212,7 +217,10 @@ class Calendar:
         b = self.cfg.get('baseline', {})
         L = float(b.get('long_run_km') or 3.0)
         anchor = D(b.get('long_run_date')) if b.get('long_run_date') else self.first_day
-        C = float(b.get('swim_cont_m') or 100)
+        # the non-stop swim starts from 100 m and is reset to the logged best in the week of swim_cont_date
+        C = 100.0
+        swim_anchor = D(b.get('swim_cont_date')) if b.get('swim_cont_date') else self.first_day
+        swim_base = float(b.get('swim_cont_m') or 100)
         R = 45.0
         build_count = 0
         alt = 0
@@ -258,11 +266,14 @@ class Calendar:
                 c['long_km'] = r05(min(0.6 * L, 8))
             # ---- non-stop swim
             speak = PEAK_SWIM[kind]
-            if ramadan:
+            if mon <= swim_anchor <= mon + dt.timedelta(days=6):
+                C = swim_base
+                c['swim_cont'] = int(round(C / 50) * 50)
+            elif ramadan:
                 C = min(speak, C + 50)
                 c['swim_cont'] = int(round(C * 0.9 / 50) * 50)
             elif wt in ('build', 'recovery'):
-                step = 100 if C < 600 else (150 if C < 1300 else 100)
+                step = 100 if C < 400 else (150 if C < 1300 else 100)
                 C = C if C >= speak else min(speak, C + step)
                 c['swim_cont'] = int(round(C / 50) * 50)
             else:
@@ -306,12 +317,13 @@ class Calendar:
                 'Sat': ('RUN-RAM-L', None),
                 'Sun': ('REST', 'MOB'),
             }.get(wd, (None, 'MOB'))
-        if d == self.swim_test:
+        if d in (self.swim_test, self.swim_long_test):
             return ('REST', 'SWIM-E')
         # Hard days together (Monday: quality run + heavier legs), Tuesday rests the legs, Wednesday is moderate,
         # Friday is light so the Saturday long session starts fresh.
         # No fast day. Legs are trained Monday and Wednesday, so they have three days before the Saturday long run.
         # Thursday pairs a short run with a technique swim; Friday is the non-stop swim; Sunday is a light home workout only.
+        # In the HYROX and triathlon phases the non-stop swim also stays on Friday evening (Sundays have no pool).
         if kind in ('run5', 'run10', 'runhalf', 'runlong', 'runbase'):
             T = {
                 'Mon': ('RUN-I', 'STR-A'),
@@ -328,9 +340,9 @@ class Calendar:
                 'Tue': ('STR-B', 'SWIM-T'),
                 'Wed': ('BIKE-I', 'HX-S'),
                 'Thu': ('MOB', 'STR-D'),
-                'Fri': ('RUN-E', 'SWIM-R'),
+                'Fri': ('RUN-E', 'SWIM-E'),
                 'Sat': ('HX-SIM' if c['alt'] and wt == 'build' else 'RUN-L', None),
-                'Sun': ('BIKE-L', 'SWIM-E'),
+                'Sun': ('BIKE-L', 'MOB'),
             }
         else:  # tribase, olympic, half_ironman
             T = {
@@ -338,9 +350,9 @@ class Calendar:
                 'Tue': ('STR-B', 'SWIM-T'),
                 'Wed': ('BIKE-I', 'STR-C'),
                 'Thu': ('MOB', 'STR-D'),
-                'Fri': ('RUN-E', 'SWIM-R'),
+                'Fri': ('RUN-E', 'SWIM-E'),
                 'Sat': ('BRICK' if c['alt'] or wt != 'build' else 'RUN-L', None),
-                'Sun': ('BIKE-L', 'SWIM-E'),
+                'Sun': ('BIKE-L', 'MOB'),
             }
         am, pm = T.get(wd, (None, None))
         if c['w'] == 1 and wd == 'Tue' and d >= self.first_day:
@@ -429,6 +441,12 @@ KEGEL_CIRCUIT = [
     ('Deep squat hold with kegel', 2, '20 s', 'Deepest comfortable squat, knees pushed out, gentle half-strength lift, breathing normally'),
     ('Hip 90/90 switches', 1, '8 per side', 'Sit with both knees bent at 90 degrees; rotate both knees to the other side slowly, tall back'),
     ('Happy baby breathing', 1, '6 slow breaths', 'On your back, hold the feet with knees wide; let the pelvic floor drop and relax on every breath in'),
+    (
+        'Reverse kegel breathing',
+        1,
+        '6 slow breaths',
+        'Lying on your back: breathe into the belly and let the pelvic floor gently drop and lengthen. Relaxing is half of the training',
+    ),
 ]
 # while a knee niggle is active the deep squat hold is swapped for a floor exercise
 KEGEL_CIRCUIT_KNEE = [
@@ -436,7 +454,7 @@ KEGEL_CIRCUIT_KNEE = [
     for x in KEGEL_CIRCUIT
 ]
 KEGEL = [('Kegel circuit (10 min)', KEGEL_CIRCUIT), ('Kegel circuit, knee-friendly (10 min)', KEGEL_CIRCUIT_KNEE)]
-KEGEL_DAILY = 'Kegel hip routine twice a day, 5 min each (morning and evening): kegel glute bridge 10, side-lying clam with kegel 10 per side, deep squat hold with kegel 20 s, happy baby breathing 6 breaths. Relax fully after each rep.'
+KEGEL_DAILY = 'Kegel hip routine twice a day, 5 min each (morning and evening): kegel glute bridge 10, side-lying clam with kegel 10 per side, deep squat hold with kegel 20 s, reverse kegel breathing 6 breaths. Relax fully after each rep. Quality and relaxation matter more than volume; see a pelvic-health physiotherapist if you have pain, a feeling of tension or urinary symptoms.'
 
 
 def kegel_for(code, w, knee=False):
@@ -497,12 +515,12 @@ STR = {
         ('main', ['Incline push-up', 'Push-up', 'Feet-elevated push-up'], 'Chest, shoulders, triceps'),
         (
             'main',
-            ['Backpack bent-over row', 'Single-arm jerrycan row', 'Single-arm jerrycan row'],
-            JERRY + '. Back: a strong arm swing and upright posture late in the race',
+            ['Backpack bent-over row', 'Table row', 'Table row'],
+            'Back and grip: the pull for HYROX sled pulls, swimming and arm swing. At the gym (from 20 Jan): assisted pull-ups or lat pulldown',
         ),
-        ('acc', ['Prone Y-T-W raise'] * 3, 'Rear shoulders; posture and swim shoulders'),
-        ('core', ['Side plank'] * 3, 'Time per side. Keeps the hips level when you are tired'),
-        ('core', ['Front plank', 'Front plank', 'Pallof press'], 'Trunk stiffness. Pallof press needs a band; Front plank if you have none'),
+        ('main', ['Pike push-up', 'Backpack overhead press', 'Backpack overhead press'], BACKPACK + '. Shoulders: wall balls and overhead strength'),
+        ('acc', ['Prone Y-T-W raise'] * 3, 'Shoulder stability; protects the swim shoulders'),
+        ('core', ['Dead bug', 'Side plank', 'Pallof press'], 'Anti-rotation core. Pallof press needs a band; Side plank if you have none'),
     ],
     'STR-D': [
         ('main', ['Backpack good morning', 'Backpack good morning', 'Single-leg Romanian deadlift'], BACKPACK + '. Hamstrings'),
@@ -514,11 +532,13 @@ STR = {
         ('core', ['Dead bug', 'Side plank', 'Reverse crunch'], 'Core'),
     ],
     'STR-R': [
-        ('sec', ['Single-leg glute bridge'] * 3, 'Hips and hamstrings, light'),
-        ('acc', ['Single-leg calf raise'] * 3, 'Calves and Achilles: protects you on the long run'),
-        ('core', ['Dead bug', 'Dead bug', 'Mountain climber'], 'Core'),
-        ('core', ['Side plank'] * 3, 'Time per side'),
-        ('core', ['Bird dog'] * 3, 'Back and hips'),
+        # injury-prevention circuit: one move for each common running and HYROX problem
+        ('acc', ['Tibialis raise'] * 3, 'Shins: prevents shin splints'),
+        ('acc', ['Eccentric heel drop'] * 3, 'Achilles and calves: 3 s down on one leg, up on two'),
+        ('acc', ['Short foot'] * 3, 'Foot arch: plantar fascia'),
+        ('core', ['Copenhagen plank'] * 3, 'Inner thigh and groin; knee stability. Short lever (knee on the chair) at first'),
+        ('acc', ['Side-lying leg raise'] * 3, 'Outer hip: runner knee and IT band'),
+        ('core', ['Bird dog'] * 3, 'Lower back'),
     ],
     'STR-RAM': [
         ('main', ['Backpack goblet squat'] * 3, BACKPACK + '. Legs'),
@@ -587,6 +607,14 @@ def strength_core(code, c):
             r, rest = {1: '30 m', 2: '40 m', 3: '50 m'}[lv], '60 s'
         if ex == 'A-skips':
             r = '2 x 20 m'
+        if ex in ('Tibialis raise', 'Eccentric heel drop'):
+            r = '15' if ex == 'Tibialis raise' else '10 per leg'
+        if ex == 'Short foot':
+            r = '8 x 5 s hold per foot'
+        if ex == 'Copenhagen plank':
+            r = {1: '15 s per side', 2: '20 s per side', 3: '30 s per side'}[lv]
+        if ex == 'Table row':
+            r = {1: '8 to 10', 2: '6 to 10', 3: '8 to 12'}[lv]
         if ex == 'Wrist curls (palms up and down)':
             r = '15 up + 12 down'
         if ex in ('Side-lying leg raise', 'Straight-leg raise', 'Side-lying clam with kegel'):
@@ -608,6 +636,52 @@ def strength_core(code, c):
         blk = 'Main' if role in ('main', 'ham', 'plyo') else ('Core' if role == 'core' else 'Accessory')
         rows.append((blk, ex, s, r, rest, f'{eff}. {load}{tempo}'))
     return rows
+
+
+HIIT_FINISHER = [
+    ('Burpee', '30 s'),
+    ('Mountain climber', '30 s'),
+    ('Jump squat', '30 s'),
+    ('High knees', '30 s'),
+]
+
+
+def splits_rows(c):
+    """Splits and hip-opening progression on mobility days: active and passive work, never into sharp pain."""
+    hold = {1: '30 s', 2: '45 s', 3: '60 s'}[c['level']]
+    rows = [
+        ('Splits', 'Half splits', 2, f'{hold} per leg', '', 'Hamstrings: front split preparation. Hips square, back long, ease in on each breath out'),
+        ('Splits', 'Front split slide', 2, f'{hold} per leg', '', 'Books or cushions under the hips; slide only as far as a strong stretch, never pain'),
+        ('Splits', 'Frog stretch', 2, hold, '', 'Inner thighs: middle split preparation. Rock gently back and forth'),
+        ('Splits', 'Cossack squat', 2, '6 per side', '', 'Active adductor strength at end range; hold a door frame at first'),
+    ]
+    if c['level'] >= 2:
+        rows.append(('Splits', 'Pancake stretch', 2, hold, '', 'Sit with legs wide, hinge forward from the hips with a long back'))
+    return rows
+
+
+def finisher_rows(code, c):
+    """Occasional HIIT: a 10-minute finisher after Strength B every other build week.
+
+    Never in HYROX weeks (the station session is the hard work there), in the Goba race week, in easy, taper or
+    race weeks, or when the knee flag is on. It sits on Tuesday so it is never the day before the long run or a
+    heavy leg day.
+    """
+    if code != 'STR-B' or c['wtype'] != 'build' or c.get('knee') or c.get('c_race') or not c['alt']:
+        return []
+    if c['kind'] not in ('run5', 'run10', 'runhalf', 'runlong', 'runbase', 'tribase', 'olympic'):
+        return []
+    return [
+        (
+            'HIIT finisher',
+            ex,
+            2,
+            t,
+            '30 s',
+            '2 rounds through the list, 30 s hard (8 out of 10), 30 s easy. Land softly; step instead of jump if the knee or calves complain',
+        )
+        for ex, t in HIIT_FINISHER
+    ]
 
 
 def hx_s_rows(c):
@@ -632,6 +706,7 @@ def hx_s_rows(c):
 def strength_rows(code, c):
     rows = stretch_rows('W-STR', 'Warm-up')
     rows += hx_s_rows(c) if code == 'HX-S' else strength_core(code, c)
+    rows += finisher_rows(code, c)
     rows += [('Kegel finisher', n, s, r, '20 s', note) for n, s, r, note in kegel_for(code, c['w'], c.get('knee'))[1]]
     rows += stretch_rows('C-STR', 'Cool-down stretch')
     rows.append(
@@ -785,7 +860,7 @@ def run_main(code, c):
             reps = {7: '6 x 30 s', 6: '6 x 45 s', 5: '8 x 45 s', 3: '8 x 60 s'}.get(c['weeks_to'])
             if reps:
                 return (
-                    f'Fast intervals: 15 min easy + drills, {reps} fast at 8 out of 10 (about 7:00 to 7:30 per km) with 90 s walk, 10 min easy',
+                    f'Fast intervals: 15 min easy + drills, {reps} fast at 8 out of 10 (about 7:00 to 7:20 per km) with 90 s walk, 10 min easy',
                     'VO2max on flat ground (hills are only on Saturday). Same pace on every repeat: heart rate up to 170 in the fast part, back under 140 before the next one. The swim this evening stays easy',
                 )
             return (
@@ -987,6 +1062,19 @@ def swim_rows(code, c, d, cal):
             )
         elif d == cal.swim_test:
             rows.append(('Test', '1,500 m NON-STOP TEST', 1, '1,500 m', '', 'Even pace, breathe every 2 or 3 strokes. Log the metres and the time.'))
+        elif d == cal.swim_long_test:
+            tm = cal.swim_long.get('target_min') or 60
+            tmm = cal.swim_long.get('target_m') or 3000
+            rows.append(
+                (
+                    'Test',
+                    f'{tmm:,} m CONTINUOUS TIME TRIAL',
+                    1,
+                    f'{tmm:,} m',
+                    '',
+                    f'Goal: under {tm} min ({tm * 60 / (tmm / 100) // 60:.0f}:{tm * 60 / (tmm / 100) % 60:02.0f} per 100 m). First 500 m controlled, then even pace. Log the metres and the time.',
+                )
+            )
         else:
             rows.append(('Main', 'Non-stop freestyle', 1, f'{C:,} m', '', 'Steady, 5 to 6 out of 10. Do not stop at the wall: touch and go'))
             if not easy and code == 'SWIM-E':
@@ -1325,8 +1413,9 @@ def session_rows(code, c, cal, d):
                 ('Kegels', 'Kegel glute bridge', 1, '10', '', 'Lift the pelvic floor first, then the hips; hold 3 s at the top; lower and relax fully'),
                 ('Kegels', 'Side-lying clam with kegel', 1, '10 per side', '', 'Lift the pelvic floor, open the top knee, hold 2 s, lower and relax'),
                 ('Kegels', 'Deep squat hold with kegel', 1, '20 s', '', 'Knees pushed out, gentle lift, breathing normally'),
-                ('Kegels', 'Happy baby breathing', 1, '6 slow breaths', '', 'Let the pelvic floor drop and relax on every breath in'),
+                ('Kegels', 'Reverse kegel breathing', 1, '6 slow breaths', '', 'Let the pelvic floor drop and lengthen on every breath in'),
             ]
+            + splits_rows(c)
         )
     if code == 'REST':
         return rest_rows()

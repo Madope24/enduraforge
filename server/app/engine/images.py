@@ -65,6 +65,11 @@ IMAGES: dict[str, tuple[str, str]] = {
     'Knees-to-chest rock': ('Hug_Knees_To_Chest', ''),
     'Outer-thigh roll on a full water bottle': ('Iliotibial_Tract-SMR', 'Use a full 1.5 L bottle instead of the foam roller'),
     'Side-lying external rotation': ('External_Rotation', 'Lie on the floor; use a small bottle'),
+    'Table row': ('Inverted_Row', 'Use the edge of a sturdy table instead of the bar; body straight like a plank'),
+    'Jump squat': ('Freehand_Jump_Squat', 'Arms can swing to help the jump; land softly'),
+    'Eccentric heel drop': ('Standing_Dumbbell_Calf_Raise', 'No weight: on a step, rise on two feet, lower slowly (3 s) on one'),
+    'Cossack squat': ('Barbell_Side_Split_Squat', 'No bar: hold a door frame; sit deep into one side, other leg straight, toes up'),
+    'Pancake stretch': ('The_Straddle', 'Hinge forward from the hips with a long back'),
 }
 
 
