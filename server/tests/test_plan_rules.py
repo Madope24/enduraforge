@@ -266,7 +266,7 @@ def test_long_run_reaches_the_race_needs():
     assert before_half >= 12
     jan = max(w['long_run_km'] or 0 for w in PLAN['weeks'] if '2026-12-07' <= w['start'] < '2027-01-11')
     assert jan >= 12  # 12 km long run before the 15 Jan 5 km time trial
-    assert any('1,500 m NON-STOP TEST' in r['ex'] for r in SES[DAYS['2027-03-12']['pm']]['rows'])
+    assert any('1,500 m NON-STOP TEST' in r['ex'] for r in SES[DAYS['2027-02-26']['pm']]['rows'])
 
 
 def test_breakfast_is_never_forced():
@@ -345,7 +345,7 @@ def test_goals_follow_the_races():
     g = {x['id']: x for x in PLAN['goals']}
     assert g['Goal 2']['deadline'] == '2026-12-05' and g['Goal 2']['target'] == 100 and g['Goal 2']['auto'] == 'race'
     assert g['Goal 11']['deadline'] == '2027-02-07' and g['Goal 11']['target'] == 180
-    assert g['Goal 4']['name'] == 'Finish the Ironman 70.3' and g['Goal 6']['deadline'] == '2027-03-12'
+    assert g['Goal 4']['name'] == 'Finish the Ironman 70.3' and g['Goal 6']['deadline'] == '2027-02-26'
     for x in PLAN['goals']:
         assert x['specific'] and x['measurable'] and x['achievable'] and x['relevant'] and x['deadline']
     ids = [m['id'] for m in PLAN['mini_goals']]
@@ -414,7 +414,14 @@ def test_hyrox_april_swim_goals_and_injury_prevention():
     assert DAYS['2027-07-30']['pm'].startswith('40-SWIM-E-2027-07-30')
     assert '3,000 m CONTINUOUS TIME TRIAL' in SES[DAYS['2027-07-30']['pm']]['summary']
     # the non-stop swim restarts from the logged 448 m and stays on Fridays in every phase (Sundays have no pool)
-    assert '600 m Non-stop' in SES[DAYS['2026-12-18']['pm']]['summary']
+    # the athlete's Friday checkpoints are test days, and the Friday swim builds evenly between them
+    checks = {'2026-12-18': 600, '2027-02-26': 1500, '2027-03-12': 1900, '2027-04-16': 2000, '2027-05-14': 2300, '2027-06-25': 3000}
+    for day, m in checks.items():
+        assert DAYS[day]['weekday'].startswith('Fri')
+        assert DAYS[day]['pm'] == f"{DAYS[day]['pm'].split('-')[0]}-SWIM-E-{day}", day
+        assert f'{m:,} m NON-STOP TEST' in SES[DAYS[day]['pm']]['summary'], day
+    g14 = [m for m in PLAN['mini_goals'] if m['goal'] == 'Goal 14']
+    assert [m['due'] for m in g14][-1] == '2027-07-30' and '2027-06-25' in [m['due'] for m in g14]
     for d in PLAN['days']:
         if d['weekday'].startswith('Sun'):
             assert not any(c.startswith('SWIM') for c in codes(d)), d['date']
