@@ -147,6 +147,7 @@ class Calendar:
         sl = cfg.get('swim_long') or {}
         self.swim_long_test = D(sl['test']) if sl.get('test') else None
         self.swim_long = sl
+        self.swim_checks = {D(dd): int(m) for dd, m in cfg.get('swim_milestones') or []}
         self.fast_days = tuple(cfg.get('fasting', {}).get('weekdays', []))
         self.two = cfg.get('preferences', {}).get('two_sessions', True)
         self.race_on = {D(r['date']): r for r in self.races}
@@ -266,7 +267,19 @@ class Calendar:
                 c['long_km'] = r05(min(0.6 * L, 8))
             # ---- non-stop swim
             speak = PEAK_SWIM[kind]
-            if mon <= swim_anchor <= mon + dt.timedelta(days=6):
+            fri = mon + dt.timedelta(days=4)
+            target = self.swim_target(fri, swim_anchor, swim_base)
+            if target is not None and fri > swim_anchor:
+                if fri in self.swim_checks:
+                    C = target
+                    c['swim_cont'] = int(target)
+                elif (wt in ('build', 'recovery') or ramadan) and not c.get('c_race'):
+                    C = target
+                    c['swim_cont'] = int(round(C / 50) * 50)
+                else:  # easy, taper and race weeks: a shorter non-stop swim
+                    C = target
+                    c['swim_cont'] = int(round(C * 0.8 / 50) * 50)
+            elif mon <= swim_anchor <= mon + dt.timedelta(days=6):
                 C = swim_base
                 c['swim_cont'] = int(round(C / 50) * 50)
             elif ramadan:
@@ -297,6 +310,18 @@ class Calendar:
             c['alt'] = alt % 2 == 0
             c['level'] = 1 if c['w'] <= 5 else (2 if c['w'] <= 13 else 3)
 
+    def swim_target(self, fri, anchor, base):
+        """Non-stop swim for a Friday: an even build between the athlete's checkpoints, then hold the last one."""
+        if not self.swim_checks:
+            return None
+        pts = [(anchor, base)] + sorted(self.swim_checks.items())
+        if fri >= pts[-1][0]:
+            return float(pts[-1][1])
+        for (d0, m0), (d1, m1) in zip(pts, pts[1:]):
+            if d0 <= fri <= d1:
+                return m0 + (m1 - m0) * (fri - d0).days / max(1, (d1 - d0).days)
+        return None
+
     # ------------------------------------------------------------------ one day
     def day_codes(self, d: dt.date) -> tuple[str | None, str | None]:
         w = (d - self.monday).days // 7 + 1
@@ -307,6 +332,8 @@ class Calendar:
             return ('RACE', None)
         if wd in self.fast_days:
             return (None, 'FAST')
+        if d in (self.swim_test, self.swim_long_test) or d in self.swim_checks:
+            return ('REST', 'SWIM-E')  # Friday-evening swim test (after iftar in Ramadan)
         if self.is_ramadan(d):
             return {
                 'Mon': (None, 'STR-RAM'),
@@ -317,8 +344,6 @@ class Calendar:
                 'Sat': ('RUN-RAM-L', None),
                 'Sun': ('REST', 'MOB'),
             }.get(wd, (None, 'MOB'))
-        if d in (self.swim_test, self.swim_long_test):
-            return ('REST', 'SWIM-E')
         # Hard days together (Monday: quality run + heavier legs), Tuesday rests the legs, Wednesday is moderate,
         # Friday is light so the Saturday long session starts fresh.
         # No fast day. Legs are trained Monday and Wednesday, so they have three days before the Saturday long run.
@@ -1048,6 +1073,8 @@ def swim_rows(code, c, d, cal):
             )
         )
     C = c['swim_cont'] or 300
+    if code == 'SWIM-RAM-E' and d + dt.timedelta(days=1) in cal.swim_checks:
+        C = int(round(C * 0.6 / 50) * 50)  # the night before a Friday test: a shorter, easy swim
     if code in ('SWIM-E', 'SWIM-RAM-E'):
         if c['w'] == 1:
             rows.append(
@@ -1060,8 +1087,18 @@ def swim_rows(code, c, d, cal):
                     'Steady pace you can hold. Log the metres as Longest non-stop swim.',
                 )
             )
-        elif d == cal.swim_test:
-            rows.append(('Test', '1,500 m NON-STOP TEST', 1, '1,500 m', '', 'Even pace, breathe every 2 or 3 strokes. Log the metres and the time.'))
+        elif d == cal.swim_test or (d in cal.swim_checks and d != cal.swim_long_test):
+            m = cal.swim_checks.get(d, 1500)
+            rows.append(
+                (
+                    'Test',
+                    f'{m:,} m NON-STOP TEST',
+                    1,
+                    f'{m:,} m',
+                    '',
+                    f'Checkpoint: {m:,} m without stopping ({-(-m // 14)} lengths of the 14 m pool; let the watch count). Even, easy pace, breathe every 2 or 3 strokes. Log the metres and the time.',
+                )
+            )
         elif d == cal.swim_long_test:
             tm = cal.swim_long.get('target_min') or 60
             tmm = cal.swim_long.get('target_m') or 3000

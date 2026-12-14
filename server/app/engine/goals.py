@@ -222,7 +222,7 @@ def build_goals(cfg, cal):
             else '.'
         ),
         'Longest non-stop swim (m), logged after every endurance swim. Test swim on the day.',
-        'Three evening swims a week: technique swims on Tuesday and Thursday (drills, breathing, sighting, even-pace 50s) and the Friday non-stop swim, which grows about 100 to 150 m in normal weeks. Sundays are home workouts only.',
+        'Three evening swims a week: technique swims on Tuesday and Thursday (drills, breathing, sighting, even-pace 50s) and the Friday non-stop swim, which builds evenly between your checkpoints: 600 m on 18 Dec, 1,500 m on 26 Feb. Sundays are home workouts only.',
         'The Olympic swim distance, reached early, so the 1.9 km 70.3 swim is the next step.',
         st,
         'm',
@@ -238,7 +238,10 @@ def build_goals(cfg, cal):
         if sun >= st:
             break
         v = c['swim_cont'] or 0
-        if c['wtype'] in ('build', 'recovery') and v >= last + 200 and v >= 400:
+        if sun in cal.swim_checks:
+            last = v
+            M('Goal 6', sun, f'CHECKPOINT: swim {cal.swim_checks[sun]:,} m non-stop (test)', 'm', cal.swim_checks[sun], 'Higher', 'maxswim')
+        elif c['wtype'] in ('build', 'recovery') and v >= last + 200 and v >= 400:
             last = v
             M('Goal 6', sun, f'Swim {v:,} m non-stop', 'm', v, 'Higher', 'maxswim')
     M(
@@ -266,7 +269,7 @@ def build_goals(cfg, cal):
             + (f' in under {tm} minutes ({per100} per 100 m)' if tm else '')
             + f', tested on {test:%a %d %b %Y}, before the 70.3 on {by:%d %b %Y}.',
             'Longest non-stop swim (m) after every Friday swim; the time on test day.',
-            'A stretch goal: in December 2026 the non-stop pace was 3:29 per 100 m. The Friday non-stop swim grows to about 2,800 m by late July, technique swims hold pace work, and the 1,500 m test on 12 March is the halfway mark. 1:00 to 1:10 for 3 km would already be a big step.',
+            'Distance first, then speed. Friday checkpoints: 1,500 m (26 Feb), 1,900 m (12 Mar), 2,000 m (16 Apr), 2,300 m (14 May) and 3,000 m non-stop (25 Jun). From July the work is pace: in December 2026 the non-stop pace was 3:29 per 100 m, so under 60 min (2:00 per 100 m) is a stretch; 1:00 to 1:15 would already be a big step.',
             'Twice the 70.3 swim distance, so race day feels easy.',
             by,
             'm',
@@ -275,13 +278,18 @@ def build_goals(cfg, cal):
             'Higher',
             'maxswim',
         )
-        lastm = 1500
-        for c in cal.weeks:
-            fri = c['monday'] + dt.timedelta(days=4)
-            v = c['swim_cont'] or 0
-            if (cal.swim_test or start) < fri < test and c['wtype'] in ('build', 'recovery') and v >= lastm + 500:
-                lastm = v
-                M('Goal 14', fri, f'Swim {v:,} m non-stop', 'm', v, 'Higher', 'maxswim')
+        if cal.swim_checks:
+            for fri, m in sorted(cal.swim_checks.items()):
+                if (cal.swim_test or start) < fri < test:
+                    M('Goal 14', fri, f'CHECKPOINT: swim {m:,} m non-stop (test)', 'm', m, 'Higher', 'maxswim')
+        else:
+            lastm = 1500
+            for c in cal.weeks:
+                fri = c['monday'] + dt.timedelta(days=4)
+                v = c['swim_cont'] or 0
+                if (cal.swim_test or start) < fri < test and c['wtype'] in ('build', 'recovery') and v >= lastm + 500:
+                    lastm = v
+                    M('Goal 14', fri, f'Swim {v:,} m non-stop', 'm', v, 'Higher', 'maxswim')
         M('Goal 14', test, f'GOAL: {tmm:,} m continuous' + (f' under {tm} min' if tm else '') + ' (test day)', 'm', tmm, 'Higher', 'maxswim')
 
     # ---- strength, sleep, protein

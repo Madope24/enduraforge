@@ -19,7 +19,7 @@ from . import sessions as S
 from .config import D, merge, validate
 from .goals import build_goals
 
-ENGINE_VERSION = '2.5.0'
+ENGINE_VERSION = '2.5.1'
 FOOD = {f[0]: f for f in N.FOODS}
 _SEED_CSV = os.path.join(os.path.dirname(__file__), 'data', 'Activities.csv')
 SEED = GA.parse(open(_SEED_CSV, encoding='utf-8').read()) if os.path.exists(_SEED_CSV) else []
@@ -129,7 +129,7 @@ def build_plan(user_cfg: dict | None = None) -> dict:
         if code is None:
             return None
         key = f'{c["w"]}-{code}' + (
-            f'-{d.isoformat()}' if code in ('RACE', 'SWIM-E') and (d in cal.race_on or d in (cal.swim_test, cal.swim_long_test)) else ''
+            f'-{d.isoformat()}' if code in ('RACE', 'SWIM-E') and (d in cal.race_on or d in (cal.swim_test, cal.swim_long_test) or d in cal.swim_checks) else ''
         )
         if key not in sessions:
             rows = S.session_rows(code, c, cal, d)

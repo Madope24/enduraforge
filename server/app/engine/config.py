@@ -49,7 +49,16 @@ DEFAULT_CONFIG: dict[str, Any] = {
     # Expected Ramadan 1448 dates (the start depends on the moon sighting, about 7 or 8 Feb 2027). Set to null if not fasting.
     'ramadan': {'start': '2027-02-08', 'end': '2027-03-09'},
     'bike_start': '2027-03-15',  # cycling starts after Ramadan; nothing on a bike before this date
-    'swim_test': '2027-03-12',  # 1,500 m non-stop test (first Friday after Ramadan; Sundays are home-workout days)
+    'swim_test': '2027-02-26',  # 1,500 m non-stop test (Friday evening, after iftar; Sundays are home-workout days)
+    # Non-stop swim checkpoints set by the athlete (Friday evening tests). The Friday swim builds evenly from one to the next.
+    'swim_milestones': [
+        ['2026-12-18', 600],
+        ['2027-02-26', 1500],
+        ['2027-03-12', 1900],
+        ['2027-04-16', 2000],
+        ['2027-05-14', 2300],
+        ['2027-06-25', 3000],
+    ],
     'swim_test_target_min': 60,  # goal time for the 1,500 m: within 1 hour, without stopping
     # Long-swim goal: 3,000 m continuous in under 60 min (2:00 per 100 m) by the 70.3. A stretch: in Dec 2026 the non-stop pace was 3:29 per 100 m.
     'swim_long': {'target_m': 3000, 'target_min': 60, 'by': '2027-08-22', 'test': '2027-07-30'},
@@ -232,6 +241,14 @@ def validate(cfg: dict[str, Any]) -> list[str]:
     t = cfg.get('swim_test_target_min')
     if t is not None and not (isinstance(t, (int, float)) and 15 <= t <= 120):
         errs.append('swim_test_target_min must be between 15 and 120, or null')
+    for item in cfg.get('swim_milestones') or []:
+        try:
+            D(item[0])
+            if not 100 <= int(item[1]) <= 10000:
+                raise ValueError
+        except (IndexError, TypeError, ValueError):
+            errs.append('swim_milestones needs [date, metres] pairs with 100 to 10,000 m')
+            break
     for k in ('bike_start', 'swim_test'):
         if cfg.get(k):
             try:

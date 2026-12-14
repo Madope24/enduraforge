@@ -1,7 +1,7 @@
 name: enduraforge
 description: EnduraForge - personal endurance, strength and performance coach (run, swim, bike, HYROX, strength, nutrition, recovery).
 publish_to: 'none'
-version: 2.5.0+9
+version: 2.5.1+10
 
 environment:
   sdk: '>=3.3.0 <4.0.0'
