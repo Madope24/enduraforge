@@ -109,4 +109,4 @@ SKILLS = [
     ('Transitions', 'Walk into each station with a plan, start straight away, and run out of the station: practise the change in every simulation.'),
     ('Sled-specific conditioning', 'Heavy bear crawls, backpack pushes on tiles and hill walks with the backpack until you can reach a gym with a sled.'),
 ]
-GYM_NOTE = 'From the HYROX block (6 to 7 weeks out), try to visit a gym with a SkiErg, rower and sled once a week. Every session also has a home version.'
+GYM_NOTE = 'Gym from 20 January: in the HYROX block (from mid-March) do the station session at the gym with the real SkiErg, rower, sled and wall balls, and practise each machine at least twice before race day. Every session also has a home version for days you cannot get there.'

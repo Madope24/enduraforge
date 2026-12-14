@@ -51,6 +51,9 @@ DEFAULT_CONFIG: dict[str, Any] = {
     'bike_start': '2027-03-15',  # cycling starts after Ramadan; nothing on a bike before this date
     'swim_test': '2027-03-12',  # 1,500 m non-stop test (first Friday after Ramadan; Sundays are home-workout days)
     'swim_test_target_min': 60,  # goal time for the 1,500 m: within 1 hour, without stopping
+    # Long-swim goal: 3,000 m continuous in under 60 min (2:00 per 100 m) by the 70.3. A stretch: in Dec 2026 the non-stop pace was 3:29 per 100 m.
+    'swim_long': {'target_m': 3000, 'target_min': 60, 'by': '2027-08-22', 'test': '2027-07-30'},
+    'gym_from': '2027-01-20',  # gym with sled, rower, SkiErg and wall balls from this date; home substitutes before
     # Baseline from Activities.csv (Garmin, 3 to 14 Nov 2026; the export is in miles, converted here). Update it any time.
     'baseline': {
         'long_run_km': 8.0,
@@ -58,8 +61,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
         'run_pace_min_km': 9.6,  # easy pace on 25 Nov 2026 (9:34 per km)
         'run_avg_hr': 149,
         'run_max_hr': 184,
-        'swim_cont_m': 100,
-        'swim_cont_date': '2026-10-29',
+        'swim_cont_m': 450,  # 448 m non-stop on Fri 11 Dec 2026 (32 lengths of 14 m)
+        'swim_cont_date': '2026-12-11',
         'swim_pace_100m': 3.03,
         'swim_swolf': 35.4,
         'swim_session_m': 900,
@@ -105,7 +108,9 @@ DEFAULT_CONFIG: dict[str, Any] = {
             'date': '2027-01-23',
             'priority': 'C',
             'run_km': 10.0,
-            'note': 'Full effort on a hilly course, start 06:00. Goal 1:25 to 1:30 (about 8:30 to 9:00 per km); 1:20 is the stretch goal for a later flat 10 km. First 2 km at 9:00 per km. Run continuously on flats and gentle hills; on steep uphills switch to short quick steps or a power-walk with hands on thighs, never chase anyone uphill. Downhills: short quick steps and let gravity do the work. Heart rate under 170 until 7 km, then everything you have. Walk 15 s through water stations. Afterwards 1 to 2 km very easy jog.',
+            'target_min': 80,
+            'goal_id': 'Goal 15',
+            'note': 'Full effort on a hilly course, start 06:00. Goal 1:20 (8:00 per km) is a stretch on hills: 1:25 to 1:30 is a good result. First 2 km at 8:30 per km, then 7:50 to 8:05 on flats and gentle hills; on steep uphills short quick steps or a power-walk with hands on thighs, never chase anyone uphill. Downhills: short quick steps and let gravity do the work. Heart rate under 172 until 7 km, then everything you have. Check the clock at 5 km: 40:00 is on target, 42:30 or slower means run for 1:25. Walk 15 s through water stations. Afterwards 1 to 2 km very easy jog.',
         },
         {
             'id': 'rhalf',
@@ -122,12 +127,12 @@ DEFAULT_CONFIG: dict[str, Any] = {
             'id': 'rhyrox',
             'name': 'HYROX',
             'type': 'hyrox',
-            'date': '2027-06-12',
+            'date': '2027-04-30',
             'priority': 'A',
             'division': 'Men Open',
             'target_min': 115,
             'goal_id': 'Goal 3',
-            'note': 'Placeholder date in June: set the real event date when you book.',
+            'note': 'Booked for 30 April 2027. Gym with sled, rower and SkiErg from 20 January; home substitutes before then.',
         },
         {
             'id': 'rolympic',
